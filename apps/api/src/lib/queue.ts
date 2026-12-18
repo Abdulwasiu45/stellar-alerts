@@ -59,6 +59,13 @@ export interface AlertJobData {
    * the reasons alongside the alert.
    */
   amlRisk?: AmlRiskAssessment;
+  settlementEventId?: string;
+  settlement?: {
+    type: 'checkout.completed' | 'checkout.anomaly' | 'invoice.paid';
+    settlementId: string;
+    workspaceId: string;
+    anomaly?: string;
+  };
 }
 
 interface WebhookDispatchMeta {
@@ -990,11 +997,25 @@ export async function processAlertDispatch(data: AlertJobData) {
       }
     }
 
+    if (data.settlement && wallet?.workspaceId !== data.settlement.workspaceId) return;
+    if (data.settlement && wallet) {
+      const member = await prisma.workspaceMember.findFirst({
+        where: {
+          userId: wallet.userId, workspaceId: data.settlement.workspaceId, status: 'active',
+          workspace: { status: 'active' },
+          experiences: { some: { experience: data.settlement.type === 'invoice.paid' ? 'freelancer' : 'merchant' } },
+        },
+        select: { id: true },
+      });
+      if (!member) return;
+    }
+
     // Prepare webhook payload
     const webhookPayload = {
-      event: "payment.received",
+      event: data.settlement?.type ?? "payment.received",
       timestamp: new Date().toISOString(),
       data: {
+        ...(data.settlement ?? {}),
         paymentId: data.paymentId,
         txHash: data.txHash,
         amount: data.amount,
@@ -1039,7 +1060,7 @@ export async function processAlertDispatch(data: AlertJobData) {
           deliverWithIdempotency(
             {
               paymentId: data.paymentId,
-              channel: "webhook",
+              channel: data.settlement ? `webhook.${data.settlement.type}` : "webhook",
               destination: webhook.id,
               userId,
             },
@@ -1053,6 +1074,8 @@ export async function processAlertDispatch(data: AlertJobData) {
         ),
       );
     }
+
+    if (data.settlement) return;
 
     // Dispatch a Telegram alert if the user linked and enabled a chat.
     if (wallet?.user?.notifyPrefs?.telegramEnabled && wallet.user.notifyPrefs.telegramChatId) {
@@ -1344,7 +1367,7 @@ export async function enqueuePaymentAlertStrict(data: AlertJobData) {
   if (queueLaneManager) {
     const lane = resolveLaneForAlert(data);
     const job = await queueLaneManager.enqueue(lane, "dispatch-alert", data, {
-      jobId: `payment-${data.txHash}`,
+      jobId: data.settlementEventId ? `settlement-${data.settlementEventId}` : `payment-${data.txHash}`,
     });
     if (!job?.id) {
       throw new Error(`BullMQ did not confirm alert job for ${data.txHash}`);
@@ -1357,7 +1380,7 @@ export async function enqueuePaymentAlertStrict(data: AlertJobData) {
   }
 
   const job = await alertQueue.add("dispatch-alert", data, {
-    jobId: `payment-${data.txHash}`,
+    jobId: data.settlementEventId ? `settlement-${data.settlementEventId}` : `payment-${data.txHash}`,
     attempts: 5,
     backoff: {
       type: "exponential",

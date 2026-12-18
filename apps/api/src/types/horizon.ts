@@ -42,6 +42,7 @@ export interface HorizonPaymentRecord extends HorizonOperationBase {
   to: string;
   /** Transaction memo (text memos only; binary memos are omitted). */
   memo?: string;
+  memo_type?: string;
 }
 
 // ── create_account (funded from funder -> new account) ─────────────────────

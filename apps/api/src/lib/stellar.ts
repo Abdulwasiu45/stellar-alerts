@@ -682,6 +682,16 @@ export const stellar = {
     }
   },
 
+  async getTransactionMemo(hash: string) {
+    const transaction = await withDeadline(
+      () => server.transactions().transaction(hash).call(),
+      env.HORIZON_REQUEST_TIMEOUT_MS,
+      undefined,
+      'Horizon',
+    );
+    return { memo: transaction.memo, type: transaction.memo_type };
+  },
+
   // Whether a transaction hash is on the ledger. Throws on anything but a 404,
   // so a Horizon outage is never mistaken for "this transaction does not exist".
   async isTransactionOnLedger(
