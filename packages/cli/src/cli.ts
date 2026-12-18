@@ -15,6 +15,7 @@ import { registerVerifyProofCommand } from './commands/verify-proof.js';
 import { registerTopCommand } from './commands/top.js';
 import { registerValidateCommand } from './commands/validate.js';
 import { registerHistoryCommand } from './commands/history.js';
+import { registerWorkspaceCommands } from './commands/workspace.js';
 import StreamTui from './tui/stream-tui.js';
 
 const program = new Command();
@@ -27,6 +28,10 @@ program
   .option(
     '--profile <name>',
     'Configuration profile to use for this invocation (overrides active profile)',
+  )
+  .option(
+    '--workspace <id>',
+    'Workspace ID to use for this invocation (overrides stored workspace, sets X-Workspace-Id header)',
   );
 
 // Register command groups
@@ -41,6 +46,7 @@ registerVerifyProofCommand(program);
 registerTopCommand(program);
 registerValidateCommand(program);
 registerHistoryCommand(program);
+registerWorkspaceCommands(program);
 
 // Health check command
 program

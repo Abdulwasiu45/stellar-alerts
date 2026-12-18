@@ -55,6 +55,13 @@ export interface ProfileConfig {
    * Allows callers to know a password will be required without opening the vault.
    */
   hasSecrets: boolean;
+
+  /**
+   * The workspace ID that should be used by default for this profile.
+   * When set, the CLI automatically injects `X-Workspace-Id` on every request.
+   * Can be overridden per-command with the global `--workspace <id>` flag.
+   */
+  activeWorkspaceId?: string;
 }
 
 // ---------------------------------------------------------------------------
