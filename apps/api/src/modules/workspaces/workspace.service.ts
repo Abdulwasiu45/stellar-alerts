@@ -231,38 +231,41 @@ export class WorkspaceService {
     experience: ExperienceId,
     actorUserId: string,
   ) {
-    const member = await prisma.workspaceMember.findFirst({
-      where: { id: memberId, workspaceId, status: 'active' },
+    return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${workspaceId} FOR UPDATE`;
+      const member = await tx.workspaceMember.findFirst({
+        where: { id: memberId, workspaceId, status: 'active' },
+      });
+
+      if (!member) {
+        throw new NotFoundError('Workspace member not found', 'MEMBER_NOT_FOUND');
+      }
+
+      const grant = await tx.memberExperience.upsert({
+        where: {
+          memberId_experience: { memberId: member.id, experience },
+        },
+        update: {},
+        create: {
+          memberId: member.id,
+          experience,
+          grantedByUserId: actorUserId,
+        },
+      });
+
+      await tx.workspaceAuditLog.create({
+        data: {
+          workspaceId,
+          actorUserId,
+          action: 'experience.granted',
+          targetType: 'workspace_member',
+          targetId: member.id,
+          metadata: { experience },
+        },
+      });
+
+      return grant;
     });
-
-    if (!member) {
-      throw new NotFoundError('Workspace member not found', 'MEMBER_NOT_FOUND');
-    }
-
-    const grant = await prisma.memberExperience.upsert({
-      where: {
-        memberId_experience: { memberId: member.id, experience },
-      },
-      update: {},
-      create: {
-        memberId: member.id,
-        experience,
-        grantedByUserId: actorUserId,
-      },
-    });
-
-    await prisma.workspaceAuditLog.create({
-      data: {
-        workspaceId,
-        actorUserId,
-        action: 'experience.granted',
-        targetType: 'workspace_member',
-        targetId: member.id,
-        metadata: { experience },
-      },
-    });
-
-    return grant;
   }
 
   /**
