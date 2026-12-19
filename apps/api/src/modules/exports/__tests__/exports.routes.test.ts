@@ -10,13 +10,23 @@ const mocks = vi.hoisted(() => ({
     listExports: vi.fn(),
     getExport: vi.fn(),
     resolveDownload: vi.fn(),
+    paymentFindMany: vi.fn(),
+    requiredPermissions: [] as string[][],
   },
 }));
 
 vi.mock('../../../config/env', () => ({ env: { JWT_SECRET: 'test-jwt-secret' } }));
-vi.mock('../../../lib/prisma', () => ({ prisma: {} }));
+vi.mock('../../../lib/prisma', () => ({ prisma: { payment: { findMany: mocks.paymentFindMany } } }));
 vi.mock('../../../lib/export-queue', () => ({ enqueueExportJob: vi.fn() }));
 // Stand-in for the JWT hook: `x-test-user` plays the role of a valid bearer token.
+vi.mock('../../../middleware/workspace-auth.middleware', () => ({
+  resolveWorkspaceContext: async (request: any) => {
+    request.workspaceContext = { workspaceId: 'workspace-1', permissions: ['exports:read'] };
+  },
+  requireWorkspacePermission: (...permissions: string[]) => async () => {
+    mocks.requiredPermissions.push(permissions);
+  },
+}));
 vi.mock('../../../middleware/auth.middleware', () => ({
   authenticateHook: async (request: any, reply: any) => {
     const userId = request.headers['x-test-user'];
@@ -132,6 +142,46 @@ describe('exports routes (#321)', () => {
       const res = await app.inject({ method: 'POST', url: '/exports', headers: { 'x-test-user': 'user-1' }, payload: { type: 'ledger_csv' } });
 
       expect(res.statusCode).toBe(500);
+    });
+  });
+
+
+  describe('GET /exports/payments', () => {
+    it('requires exports:read and queries only the resolved workspace', async () => {
+      mocks.paymentFindMany.mockResolvedValue([{
+        receivedAt: new Date('2026-03-07T18:25:00.000Z'),
+        amount: { toString: () => '12.3400' },
+        asset: 'USDC',
+        memo: '=1+1',
+        fromAddress: 'GABC',
+        txHash: 'tx-1',
+      }]);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/exports/payments?format=xero',
+        headers: { 'x-test-user': 'user-1' },
+      });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['content-type']).toContain('text/csv');
+      expect(res.body.split('\\r\\n')[0]).toBe('*Date,*Amount,Payee,Description,Reference');
+      expect(res.body).toContain("'=1+1");
+      expect(mocks.requiredPermissions).toContainEqual(['exports:read']);
+      expect(mocks.paymentFindMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: { wallet: { workspaceId: 'workspace-1' } },
+        orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }],
+      }));
+    });
+
+    it('rejects unsupported accounting formats', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/exports/payments?format=unknown',
+        headers: { 'x-test-user': 'user-1' },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(mocks.paymentFindMany).not.toHaveBeenCalled();
     });
   });
 
