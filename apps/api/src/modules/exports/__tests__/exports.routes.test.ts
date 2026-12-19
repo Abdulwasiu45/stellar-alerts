@@ -13,9 +13,10 @@ const mocks = vi.hoisted(() => ({
   },
   paymentFindMany: vi.fn(),
   requiredPermissions: [] as string[][],
+  permissionDenied: false,
 }));
 
-vi.mock('../../../config/env', () => ({ env: { JWT_SECRET: 'test-jwt-secret' } }));
+vi.mock('../../../config/env', () => ({ env: { JWT_SECRET: 'test-jwt-secret', EXPORT_MAX_ROWS: 1 } }));
 vi.mock('../../../lib/prisma', () => ({ prisma: { payment: { findMany: mocks.paymentFindMany } } }));
 vi.mock('../../../lib/export-queue', () => ({ enqueueExportJob: vi.fn() }));
 // Stand-in for the JWT hook: `x-test-user` plays the role of a valid bearer token.
@@ -23,8 +24,11 @@ vi.mock('../../../middleware/workspace-auth.middleware', () => ({
   resolveWorkspaceContext: async (request: any) => {
     request.workspaceContext = { workspaceId: 'workspace-1', permissions: ['exports:read'] };
   },
-  requireWorkspacePermission: (...permissions: string[]) => async () => {
+  requireWorkspacePermission: (...permissions: string[]) => async (_request: any, reply: any) => {
     mocks.requiredPermissions.push(permissions);
+    if (mocks.permissionDenied) {
+      return reply.status(403).send({ error: 'INSUFFICIENT_WORKSPACE_PERMISSION' });
+    }
   },
 }));
 vi.mock('../../../middleware/auth.middleware', () => ({
@@ -53,6 +57,7 @@ describe('exports routes (#321)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     mocks.requiredPermissions.length = 0;
+    mocks.permissionDenied = false;
     app = Fastify();
     await app.register(exportsRoutes);
     await app.ready();
@@ -174,6 +179,50 @@ describe('exports routes (#321)', () => {
         where: { wallet: { workspaceId: 'workspace-1' } },
         orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }],
       }));
+    });
+
+    it('denies requests without exports:read permission', async () => {
+      mocks.permissionDenied = true;
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/exports/payments',
+        headers: { 'x-test-user': 'user-1' },
+      });
+
+      expect(res.statusCode).toBe(403);
+      expect(mocks.paymentFindMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects exports above the configured row limit instead of truncating', async () => {
+      mocks.paymentFindMany.mockResolvedValue([
+        {
+          receivedAt: new Date('2026-03-07T18:25:00.000Z'),
+          amount: { toString: () => '1' },
+          asset: 'USDC',
+          memo: null,
+          fromAddress: 'GABC',
+          txHash: 'tx-1',
+        },
+        {
+          receivedAt: new Date('2026-03-08T18:25:00.000Z'),
+          amount: { toString: () => '2' },
+          asset: 'USDC',
+          memo: null,
+          fromAddress: 'GDEF',
+          txHash: 'tx-2',
+        },
+      ]);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/exports/payments',
+        headers: { 'x-test-user': 'user-1' },
+      });
+
+      expect(res.statusCode).toBe(413);
+      expect(res.json().error).toBe('EXPORT_ROW_LIMIT_EXCEEDED');
+      expect(mocks.paymentFindMany).toHaveBeenCalledWith(expect.objectContaining({ take: 2 }));
     });
 
     it('rejects unsupported accounting formats', async () => {
