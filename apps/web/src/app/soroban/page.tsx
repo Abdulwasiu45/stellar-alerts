@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { SorobanEventInspector } from '@/components/dashboard/SorobanEventInspector';
 import { SorobanSimulationSandbox } from '@/components/dashboard/SorobanSimulationSandbox';
+import { AuthTreeInspector } from '@/components/soroban/AuthTreeInspector';
 import { isValidSorobanContractId, truncateLongXdr } from './soroban-helpers';
 
 export default function SorobanInspectorPage() {
-  const [activeTab, setActiveTab] = useState<'inspector' | 'simulation'>('inspector');
+  const [activeTab, setActiveTab] = useState<'inspector' | 'simulation' | 'auth-tree'>('inspector');
   const [lookupContractId, setLookupContractId] = useState('CCONTRACTSAC2222222222222222222222222222222222222222222');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [copiedXdrId, setCopiedXdrId] = useState<string | null>(null);
@@ -147,6 +148,17 @@ export default function SorobanInspectorPage() {
           >
             ⚡ Simulation & Dry-Run Sandbox
           </button>
+          <button
+            onClick={() => setActiveTab('auth-tree')}
+            data-testid="tab-auth-tree"
+            className={`px-5 py-3 text-xs font-bold border-b-2 transition-colors ${
+              activeTab === 'auth-tree'
+                ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            🌳 Authorization Tree
+          </button>
         </div>
 
         {/* Tab 1: Event & State Inspector View */}
@@ -200,6 +212,9 @@ export default function SorobanInspectorPage() {
             </div>
           </div>
         )}
+
+        {/* Tab 3: Authorization call tree (#1120) */}
+        {activeTab === 'auth-tree' && <AuthTreeInspector />}
 
         {/* Tab 2: Simulation Sandbox View */}
         {activeTab === 'simulation' && (

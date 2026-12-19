@@ -44,6 +44,7 @@ import degradedModePlugin from "./plugins/degraded-mode";
 import responseTimePlugin from "./plugins/response-time";
 import { AppError } from "./lib/errors";
 import { abiRegistryRoutes } from "./modules/soroban/abi-registry.routes";
+import { authTreeRoutes } from "./modules/soroban/auth-tree.routes";
 import { workspaceRoutes } from "./modules/workspaces/workspace.routes";
 import { AdaptiveLoadShedder, loadShedderMiddleware } from "./middleware/load-shedder.middleware";
 
@@ -266,6 +267,7 @@ export const buildApp = async () => {
   app.register(threatIntelRoutes);
   app.register(anchorRoutes);
   app.register(abiRegistryRoutes);
+  app.register(authTreeRoutes);
 
   return app;
 };

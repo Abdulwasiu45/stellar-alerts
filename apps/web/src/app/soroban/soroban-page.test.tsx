@@ -62,6 +62,15 @@ describe('Issue #267: Soroban Contract Inspector & Simulation UI', () => {
       expect(screen.getByTestId('long-xdr-inspector')).toBeInTheDocument();
     });
 
+    it('opens the authorization tree tab with the example call tree', () => {
+      render(<SorobanInspectorPage />);
+
+      fireEvent.click(screen.getByTestId('tab-auth-tree'));
+
+      expect(screen.getByTestId('auth-tree-inspector')).toBeInTheDocument();
+      expect(screen.getByTestId('auth-tree-visualizer')).toBeInTheDocument();
+    });
+
     it('toggles long XDR expand and collapse in raw payload inspector', () => {
       render(<SorobanInspectorPage />);
 
