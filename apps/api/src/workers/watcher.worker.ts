@@ -84,6 +84,8 @@ import { asEnrichedSorobanEvents, type EnrichedSorobanEvent } from '../types/sor
 import { isPingMessage } from '../types/ipc';
 import { extractFilterRules } from '../types/notification-preference';
 import type { AmlRiskAssessment, AmlTransactionEdge } from '@stellar-alerts/shared';
+import { muxedPayloadFieldsForPayment } from './muxed-normalizer';
+import { checkIncomingPaymentMemo } from '../modules/stellar/sep29-memo-guard.service';
 
 const tracer = trace.getTracer('watcher-worker');
 
@@ -318,6 +320,10 @@ export async function processPaymentRecord(
         }
       }
 
+      // SEP-0029: flag incoming payments lacking a memo on accounts that require one.
+      // Checked outside the DB transaction below since it may hit Horizon/Redis.
+      const memoCheck = await checkIncomingPaymentMemo(wallet.publicKey, memo);
+
       const transactionResult = await withWalletLock(
         wallet.id,
         () => prisma.$transaction(async (tx) => {
@@ -350,6 +356,10 @@ export async function processPaymentRecord(
               assetIssuer,
               fromAddress,
               receivedAt: receivedAt.toISOString(),
+              // CAP-0027 / SEP-0023: preserve the muxed virtual sub-account id (if any) so
+              // merchant/anchor attribution isn't lost when a payment targets an `M...` address.
+              ...(isHorizonPayment(record) ? muxedPayloadFieldsForPayment(record) : { muxedAccount: null, muxedId: null }),
+              ...(memoCheck.violatesMemoRequired ? { tag: memoCheck.tag } : {}),
             };
             await outboxService.record(tx, [
               ...(shouldSendAlert
