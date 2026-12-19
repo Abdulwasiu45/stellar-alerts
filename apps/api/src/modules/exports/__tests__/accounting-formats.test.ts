@@ -28,9 +28,25 @@ describe('accounting CSV formatters', () => {
       .toBe('Date,Amount,Payee,Description,Reference,Asset');
   });
 
-  it.each(['=', '+', '-', '@', '\t', '\r'])('neutralizes a memo beginning with %j', (prefix) => {
-    const csv = formatAccountingCsv([{ ...payment, memo: `${prefix}1+1` }], 'xero');
-    expect(csv).toContain(`'${prefix}1+1`);
+  it.each(['=', '+', '-', '@', '\t', '\r', '  =', '\n@'])('neutralizes a memo beginning with %j', (prefix) => {
+    for (const format of ['quickbooks', 'xero', 'standard'] as const) {
+      const csv = formatAccountingCsv([{ ...payment, memo: `${prefix}1+1` }], format);
+      expect(csv).toContain(`'${prefix}1+1`);
+    }
+  });
+
+  it('neutralizes formula-like payees and asset values too', () => {
+    const csv = formatAccountingCsv([{
+      ...payment,
+      fromAddress: '  =HYPERLINK("bad")',
+      asset: '+CMD',
+    }], 'standard');
+    expect(csv).toContain("'  =HYPERLINK(");
+    expect(csv).toContain("'+CMD");
+  });
+
+  it('returns headers and a CRLF terminator for an empty export', () => {
+    expect(formatAccountingCsv([], 'xero')).toBe('*Date,*Amount,Payee,Description,Reference\\r\\n');
   });
 
   it('does not alter safe values and handles null memos', () => {
