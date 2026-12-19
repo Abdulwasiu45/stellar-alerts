@@ -48,6 +48,8 @@ import { contractGovernanceSentinel } from '../modules/soroban/governance-sentin
 import { mevArbitrageDetector, type LedgerSwap } from '../modules/soroban/mev-detector';
 import { feeBumpSentinel, type HorizonFeeBumpRecord } from '../modules/stellar/feebump-sentinel';
 import { resourceSaturationProfiler, type ProfileInput } from '../modules/soroban/resource-profiler';
+import { footprintContentionAnalyzer } from '../modules/soroban/footprint-contention.ingestion';
+import type { LedgerInput as FootprintLedgerInput } from '../modules/soroban/footprint-contention.service';
 import { classicAmmWatcher, type HorizonLiquidityPoolOperation } from '../modules/stellar/classic-amm.service';
 import { SignerWatcher, RedisSignerSnapshotStore } from '../modules/stellar/signer-watcher.service';
 import { MonitoredAddressRegistry } from '../lib/radix-index';
@@ -1734,6 +1736,20 @@ export async function inspectSorobanResourceUsage(input: ProfileInput) {
     return await resourceSaturationProfiler.profile(input);
   } catch (err) {
     log.warn({ txHash: input.txHash, err: err instanceof Error ? err.message : String(err) }, 'Resource profiling failed');
+    return null;
+  }
+}
+
+/**
+ * Soroban footprint contention analyzer: for one closed ledger, finds storage keys
+ * written by several transactions (which forces Soroban to serialize them) and alerts
+ * contract watchers when more than 30% of a contract's invocations collide on one key (#1164).
+ */
+export function inspectLedgerFootprintContention(ledger: FootprintLedgerInput) {
+  try {
+    return footprintContentionAnalyzer.analyzeLedger(ledger);
+  } catch (err) {
+    log.warn({ ledgerSeq: ledger.ledgerSeq, err: err instanceof Error ? err.message : String(err) }, 'Footprint contention analysis failed');
     return null;
   }
 }
