@@ -33,6 +33,7 @@ import { exportsRoutes } from "./modules/exports/exports.routes";
 import { simulationRoutes } from "./modules/simulation/simulation.routes";
 import { adminRoutes } from "./modules/admin/admin.routes";
 import { auditRoutes } from "./modules/audit/audit.routes";
+import { breakGlassRoutes } from "./modules/secops/break-glass.routes";
 import { anchorRoutes } from "./modules/stellar/anchor.routes";
 import { openApiOptions } from "./openapi.config";
 import { loggerOptions } from "./lib/logger";
@@ -260,6 +261,7 @@ export const buildApp = async () => {
   app.register(wasmAnalyzerRoutes);
   app.register(adminRoutes);
   app.register(auditRoutes);
+  app.register(breakGlassRoutes);
   app.register(anchorRoutes);
   app.register(abiRegistryRoutes);
 

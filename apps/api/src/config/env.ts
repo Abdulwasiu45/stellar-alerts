@@ -22,6 +22,7 @@ export const SECRET_ENV_KEYS: readonly string[] = [
   "METRICS_AUTH_TOKEN",
   "ARCHIVE_SECRET_ACCESS_KEY",
   "ARCHIVE_ACCESS_KEY_ID",
+  "BREAK_GLASS_TOKEN_SECRET",
 ];
 
 const envSchema = z.object({
@@ -352,6 +353,21 @@ const envSchema = z.object({
     .min(0)
     .optional()
     .default(10),
+  // ── Break-glass forensic access (#1160) ─────────────────────────────────
+  // Dedicated HMAC key for break-glass approval signatures and read-only
+  // forensic tokens. Must differ from JWT_SECRET. Unset = break-glass routes
+  // fail closed with 503 BREAK_GLASS_NOT_CONFIGURED.
+  BREAK_GLASS_TOKEN_SECRET: z.string().min(32).optional(),
+  // How long a pending (or approved but not yet activated) grant stays usable.
+  BREAK_GLASS_REQUEST_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(24 * 60)
+    .optional()
+    .default(60),
+  // Default for the per-grant `notifyOwner` flag (email workspace Owners on activation).
+  BREAK_GLASS_NOTIFY_OWNER_DEFAULT: z.enum(["true", "false"]).optional().default("true"),
 });
 export type Env = z.infer<typeof envSchema>;
 

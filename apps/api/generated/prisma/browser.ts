@@ -302,3 +302,8 @@ export type WorkspaceAuditLog = Prisma.WorkspaceAuditLogModel
  * 
  */
 export type PlatformAuditLog = Prisma.PlatformAuditLogModel
+/**
+ * Model BreakGlassGrant
+ * 
+ */
+export type BreakGlassGrant = Prisma.BreakGlassGrantModel

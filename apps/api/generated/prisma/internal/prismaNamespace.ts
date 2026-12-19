@@ -453,7 +453,8 @@ export const ModelName = {
   MemberExperience: 'MemberExperience',
   WorkspaceInvitation: 'WorkspaceInvitation',
   WorkspaceAuditLog: 'WorkspaceAuditLog',
-  PlatformAuditLog: 'PlatformAuditLog'
+  PlatformAuditLog: 'PlatformAuditLog',
+  BreakGlassGrant: 'BreakGlassGrant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -469,7 +470,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "webAuthnCredential" | "apiKey" | "wallet" | "ingestionCursor" | "payment" | "paymentArchive" | "archiveManifest" | "archiveCursor" | "outboxEvent" | "notificationPreference" | "deliveryLog" | "paymentChecksum" | "dailyChecksumRoot" | "alertRule" | "alertRuleDispatchLog" | "telegramSyncCode" | "whatsAppDeliveryLog" | "webhook" | "webhookLog" | "webhookCircuitBreaker" | "exportJob" | "transactionSimulation" | "sorobanEventSnapshot" | "sorobanStateAudit" | "sorobanContractSubscription" | "sacTokenMintBurnEvent" | "sacTokenSupply" | "multisigTreasury" | "multisigSignerWatcher" | "pendingMultisigTransaction" | "anchorTransactionWatch" | "anchorTransactionEvent" | "dexSwapWatch" | "sorobanTopicIndex" | "sorobanTopicIndexCursor" | "dexSwapEvent" | "securityAuditLog" | "notificationDelivery" | "notificationDeliveryAttempt" | "deduplicationLog" | "deadLetter" | "webhookSandboxReplay" | "deadLetterAudit" | "mfaRecoveryCode" | "refreshSession" | "refreshTokenHistory" | "contractWasmAudit" | "contractAbiRegistry" | "timeSeriesRollup" | "sorobanRentObservation" | "workspace" | "workspaceMember" | "memberExperience" | "workspaceInvitation" | "workspaceAuditLog" | "platformAuditLog"
+    modelProps: "user" | "webAuthnCredential" | "apiKey" | "wallet" | "ingestionCursor" | "payment" | "paymentArchive" | "archiveManifest" | "archiveCursor" | "outboxEvent" | "notificationPreference" | "deliveryLog" | "paymentChecksum" | "dailyChecksumRoot" | "alertRule" | "alertRuleDispatchLog" | "telegramSyncCode" | "whatsAppDeliveryLog" | "webhook" | "webhookLog" | "webhookCircuitBreaker" | "exportJob" | "transactionSimulation" | "sorobanEventSnapshot" | "sorobanStateAudit" | "sorobanContractSubscription" | "sacTokenMintBurnEvent" | "sacTokenSupply" | "multisigTreasury" | "multisigSignerWatcher" | "pendingMultisigTransaction" | "anchorTransactionWatch" | "anchorTransactionEvent" | "dexSwapWatch" | "sorobanTopicIndex" | "sorobanTopicIndexCursor" | "dexSwapEvent" | "securityAuditLog" | "notificationDelivery" | "notificationDeliveryAttempt" | "deduplicationLog" | "deadLetter" | "webhookSandboxReplay" | "deadLetterAudit" | "mfaRecoveryCode" | "refreshSession" | "refreshTokenHistory" | "contractWasmAudit" | "contractAbiRegistry" | "timeSeriesRollup" | "sorobanRentObservation" | "workspace" | "workspaceMember" | "memberExperience" | "workspaceInvitation" | "workspaceAuditLog" | "platformAuditLog" | "breakGlassGrant"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4691,6 +4692,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BreakGlassGrant: {
+      payload: Prisma.$BreakGlassGrantPayload<ExtArgs>
+      fields: Prisma.BreakGlassGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BreakGlassGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BreakGlassGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.BreakGlassGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BreakGlassGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        findMany: {
+          args: Prisma.BreakGlassGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>[]
+        }
+        create: {
+          args: Prisma.BreakGlassGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        createMany: {
+          args: Prisma.BreakGlassGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BreakGlassGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.BreakGlassGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        update: {
+          args: Prisma.BreakGlassGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.BreakGlassGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BreakGlassGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BreakGlassGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.BreakGlassGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BreakGlassGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.BreakGlassGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBreakGlassGrant>
+        }
+        groupBy: {
+          args: Prisma.BreakGlassGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BreakGlassGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BreakGlassGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BreakGlassGrantCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5626,6 +5701,37 @@ export const PlatformAuditLogScalarFieldEnum = {
 export type PlatformAuditLogScalarFieldEnum = (typeof PlatformAuditLogScalarFieldEnum)[keyof typeof PlatformAuditLogScalarFieldEnum]
 
 
+export const BreakGlassGrantScalarFieldEnum = {
+  id: 'id',
+  requesterId: 'requesterId',
+  approverId: 'approverId',
+  workspaceId: 'workspaceId',
+  ticketReference: 'ticketReference',
+  justification: 'justification',
+  ttlMinutes: 'ttlMinutes',
+  status: 'status',
+  notifyOwner: 'notifyOwner',
+  approvalSignature: 'approvalSignature',
+  tokenId: 'tokenId',
+  tokenHash: 'tokenHash',
+  requestExpiresAt: 'requestExpiresAt',
+  approvedAt: 'approvedAt',
+  activatedAt: 'activatedAt',
+  expiresAt: 'expiresAt',
+  deniedAt: 'deniedAt',
+  denialReason: 'denialReason',
+  revokedAt: 'revokedAt',
+  revokedById: 'revokedById',
+  revocationReason: 'revocationReason',
+  queryCount: 'queryCount',
+  lastQueryAt: 'lastQueryAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BreakGlassGrantScalarFieldEnum = (typeof BreakGlassGrantScalarFieldEnum)[keyof typeof BreakGlassGrantScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5978,6 +6084,7 @@ export type GlobalOmitConfig = {
   workspaceInvitation?: Prisma.WorkspaceInvitationOmit
   workspaceAuditLog?: Prisma.WorkspaceAuditLogOmit
   platformAuditLog?: Prisma.PlatformAuditLogOmit
+  breakGlassGrant?: Prisma.BreakGlassGrantOmit
 }
 
 /* Types for Logging */

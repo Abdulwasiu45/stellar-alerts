@@ -107,7 +107,8 @@ export const ModelName = {
   MemberExperience: 'MemberExperience',
   WorkspaceInvitation: 'WorkspaceInvitation',
   WorkspaceAuditLog: 'WorkspaceAuditLog',
-  PlatformAuditLog: 'PlatformAuditLog'
+  PlatformAuditLog: 'PlatformAuditLog',
+  BreakGlassGrant: 'BreakGlassGrant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1020,6 +1021,37 @@ export const PlatformAuditLogScalarFieldEnum = {
 } as const
 
 export type PlatformAuditLogScalarFieldEnum = (typeof PlatformAuditLogScalarFieldEnum)[keyof typeof PlatformAuditLogScalarFieldEnum]
+
+
+export const BreakGlassGrantScalarFieldEnum = {
+  id: 'id',
+  requesterId: 'requesterId',
+  approverId: 'approverId',
+  workspaceId: 'workspaceId',
+  ticketReference: 'ticketReference',
+  justification: 'justification',
+  ttlMinutes: 'ttlMinutes',
+  status: 'status',
+  notifyOwner: 'notifyOwner',
+  approvalSignature: 'approvalSignature',
+  tokenId: 'tokenId',
+  tokenHash: 'tokenHash',
+  requestExpiresAt: 'requestExpiresAt',
+  approvedAt: 'approvedAt',
+  activatedAt: 'activatedAt',
+  expiresAt: 'expiresAt',
+  deniedAt: 'deniedAt',
+  denialReason: 'denialReason',
+  revokedAt: 'revokedAt',
+  revokedById: 'revokedById',
+  revocationReason: 'revocationReason',
+  queryCount: 'queryCount',
+  lastQueryAt: 'lastQueryAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BreakGlassGrantScalarFieldEnum = (typeof BreakGlassGrantScalarFieldEnum)[keyof typeof BreakGlassGrantScalarFieldEnum]
 
 
 export const SortOrder = {

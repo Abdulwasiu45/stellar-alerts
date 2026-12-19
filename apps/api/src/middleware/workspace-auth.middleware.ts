@@ -82,6 +82,41 @@ export function requireWorkspacePermission(...required: WorkspacePermission[]) {
 }
 
 /**
+ * Resolves a user's effective internal platform role. The ADMIN_USER_IDS /
+ * ADMIN_EMAILS bootstrap allowlist maps to 'platform_admin'; otherwise the
+ * persisted `User.platformRole` is used, and anything other than 'secops' or
+ * 'platform_admin' collapses to 'user'.
+ */
+export async function resolveEffectivePlatformRole(
+  userId: string,
+  email?: string | null,
+): Promise<PlatformRole> {
+  const normalizedEmail = email?.toLowerCase();
+
+  // Bootstrap allowlist maps to platform_admin for initial deployments
+  const allowedIds = parseCsvSet(env.ADMIN_USER_IDS);
+  const allowedEmails = parseCsvSet(env.ADMIN_EMAILS);
+  const isEnvAdmin =
+    (Boolean(userId) && allowedIds.has(userId.toLowerCase())) ||
+    (Boolean(normalizedEmail) && allowedEmails.has(normalizedEmail as string));
+
+  if (isEnvAdmin) return 'platform_admin';
+
+  if (typeof prisma.user?.findUnique === 'function') {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { platformRole: true },
+    });
+    const rawRole = dbUser?.platformRole;
+    if (rawRole === 'secops' || rawRole === 'platform_admin') {
+      return rawRole;
+    }
+  }
+
+  return 'user';
+}
+
+/**
  * Enforces internal platform-level roles ('secops' | 'platform_admin') for
  * internal operational endpoints (e.g. /admin/*, POST /audit/commit, /internal/*).
  *
@@ -97,29 +132,7 @@ export function requirePlatformRole(
       throw new AuthenticationError('Authentication required.', 'AUTH_REQUIRED');
     }
 
-    const userId = request.user.id;
-    const email = request.user.email?.toLowerCase();
-
-    // Bootstrap allowlist maps to platform_admin for initial deployments
-    const allowedIds = parseCsvSet(env.ADMIN_USER_IDS);
-    const allowedEmails = parseCsvSet(env.ADMIN_EMAILS);
-    const isEnvAdmin =
-      (Boolean(userId) && allowedIds.has(userId.toLowerCase())) ||
-      (Boolean(email) && allowedEmails.has(email));
-
-    let effectiveRole: PlatformRole = isEnvAdmin ? 'platform_admin' : 'user';
-
-    if (!isEnvAdmin && typeof prisma.user?.findUnique === 'function') {
-      const dbUser = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { platformRole: true },
-      });
-      const rawRole = dbUser?.platformRole;
-      if (rawRole === 'secops' || rawRole === 'platform_admin') {
-        effectiveRole = rawRole;
-      }
-    }
-
+    const effectiveRole = await resolveEffectivePlatformRole(request.user.id, request.user.email);
     request.platformRole = effectiveRole;
 
     if (!allowedRoles.includes(effectiveRole)) {
