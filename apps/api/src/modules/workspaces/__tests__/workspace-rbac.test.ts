@@ -37,12 +37,14 @@ describe('Workspace Role × Experience Permissions', () => {
     const viewerPerms = resolveWorkspacePermissions('viewer', ['freelancer']);
     expect(viewerPerms).toContain('wallets:read');
     expect(viewerPerms).toContain('payments:read');
+    expect(viewerPerms).toContain('exports:read');
     expect(viewerPerms).not.toContain('wallets:manage');
     expect(viewerPerms).not.toContain('api_keys:read');
 
     const memberPerms = resolveWorkspacePermissions('member', ['freelancer']);
     expect(memberPerms).toContain('wallets:manage');
     expect(memberPerms).toContain('receipts:manage');
+    expect(memberPerms).toContain('exports:read');
     expect(memberPerms).not.toContain('members:invite');
     expect(memberPerms).not.toContain('experiences:grant');
   });
