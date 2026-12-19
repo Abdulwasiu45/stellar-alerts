@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { authenticateHook } from '../../middleware/auth.middleware';
+import { requireWorkspacePermission, resolveWorkspaceContext } from '../../middleware/workspace-auth.middleware';
 import { exportsController } from './exports.controller';
 
 export async function exportsRoutes(app: FastifyInstance) {
@@ -8,6 +9,9 @@ export async function exportsRoutes(app: FastifyInstance) {
     authed.addHook('preHandler', authenticateHook);
     authed.post('/exports', exportsController.create.bind(exportsController));
     authed.get('/exports', exportsController.list.bind(exportsController));
+    authed.get('/exports/payments', {
+      preHandler: [resolveWorkspaceContext, requireWorkspacePermission('exports:read')],
+    }, exportsController.payments.bind(exportsController));
     authed.get('/exports/:id', exportsController.get.bind(exportsController));
   });
 

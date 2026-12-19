@@ -24,6 +24,7 @@ export type WorkspacePermission =
   | 'wallets:read'
   | 'wallets:manage'
   | 'payments:read'
+  | 'exports:read'
   | 'receipts:manage'
   | 'analytics:read'
   | 'rules:read'
@@ -71,19 +72,19 @@ const EXPERIENCE_PERMISSIONS: Record<
   { read: WorkspacePermission[]; write: WorkspacePermission[] }
 > = {
   freelancer: {
-    read: ['wallets:read', 'payments:read'],
+    read: ['wallets:read', 'payments:read', 'exports:read'],
     write: ['wallets:manage', 'receipts:manage'],
   },
   merchant: {
-    read: ['wallets:read', 'payments:read', 'analytics:read', 'rules:read'],
+    read: ['wallets:read', 'payments:read', 'exports:read', 'analytics:read', 'rules:read'],
     write: ['wallets:manage', 'receipts:manage', 'rules:manage'],
   },
   developer: {
-    read: ['wallets:read', 'payments:read', 'api_keys:read', 'webhooks:read', 'rules:read'],
+    read: ['wallets:read', 'payments:read', 'exports:read', 'api_keys:read', 'webhooks:read', 'rules:read'],
     write: ['wallets:manage', 'api_keys:manage', 'webhooks:manage', 'rules:manage'],
   },
   soroban: {
-    read: ['wallets:read', 'payments:read', 'contracts:read', 'rules:read'],
+    read: ['wallets:read', 'payments:read', 'exports:read', 'contracts:read', 'rules:read'],
     write: ['wallets:manage', 'contracts:manage', 'rules:manage'],
   },
 };
