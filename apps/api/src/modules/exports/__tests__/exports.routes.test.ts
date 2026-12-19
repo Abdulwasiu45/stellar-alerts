@@ -10,9 +10,9 @@ const mocks = vi.hoisted(() => ({
     listExports: vi.fn(),
     getExport: vi.fn(),
     resolveDownload: vi.fn(),
-    paymentFindMany: vi.fn(),
-    requiredPermissions: [] as string[][],
   },
+  paymentFindMany: vi.fn(),
+  requiredPermissions: [] as string[][],
 }));
 
 vi.mock('../../../config/env', () => ({ env: { JWT_SECRET: 'test-jwt-secret' } }));
