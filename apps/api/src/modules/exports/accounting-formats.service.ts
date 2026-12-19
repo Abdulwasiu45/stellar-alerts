@@ -9,10 +9,14 @@ export interface AccountingPayment {
   txHash: string;
 }
 
-/** Neutralize spreadsheet formulas before a value is written to a CSV cell. */
+/** Neutralize spreadsheet formulas, including formulas preceded by whitespace. */
 export function neutralizeFormula(value: unknown): string {
   const text = value == null ? '' : String(value);
-  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  // Spreadsheet applications may ignore leading whitespace before formula
+  // markers. Tabs and carriage returns at the beginning are dangerous too.
+  return /^[\t\r]/.test(text) || /^[\u0000-\u0020]*[=+\-@]/.test(text)
+    ? `'${text}`
+    : text;
 }
 
 /** RFC 4180 cell escaping. All rows are emitted with CRLF line endings. */
@@ -71,7 +75,7 @@ export function formatAccountingCsv(
       neutralizeFormula(payment.fromAddress),
       neutralizeFormula(payment.memo ?? ''),
       neutralizeFormula(payment.txHash),
-      payment.asset,
+      neutralizeFormula(payment.asset),
     ]);
   }
 
