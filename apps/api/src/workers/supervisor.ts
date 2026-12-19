@@ -158,6 +158,10 @@ export function startSupervisor(): WorkerSupervisor {
     supervisor.spawn('soroban-restoration', 'soroban-restoration.worker');
   }
 
+  if (env.THREAT_INTEL_WORKER_ENABLED === 'true') {
+    supervisor.spawn('threat-intel-sync', 'threat-intel-sync.worker');
+  }
+
   if ((env as any).MULTISIG_INACTIVITY_WORKER_ENABLED === 'true') {
     supervisor.spawn('multisig-inactivity', 'multisig-inactivity-watcher.worker');
   }

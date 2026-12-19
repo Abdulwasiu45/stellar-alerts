@@ -27,6 +27,7 @@ import {
   type AddressPoisoningCheckResult,
 } from '../modules/security/address-poisoning.service';
 import { amlRiskScorer } from '../modules/security/aml-risk.service';
+import { threatIntelService } from '../modules/secops/threat-intel.service';
 import { WorkerLifecycleManager } from '../lib/worker-lifecycle';
 import { startTelemetry, shutdownTelemetry } from '../lib/telemetry';
 import { startWorkerMetricsServer, stopWorkerMetricsServer } from '../lib/worker-metrics-server';
@@ -210,6 +211,8 @@ export async function processPaymentRecord(
       let asset: string = "XLM";
       let assetIssuer: string | null = null;
       let fromAddress: string = '';
+      // Receiving side of the operation; used by the threat-intel exposure check.
+      let toAddress: string = wallet.publicKey;
       let memo: string | null = null;
       const receivedAt: Date = new Date(record.created_at || Date.now());
 
@@ -219,12 +222,14 @@ export async function processPaymentRecord(
         asset = decodedAsset.assetCode;
         assetIssuer = decodedAsset.assetIssuer;
         fromAddress = record.from || '';
+        toAddress = record.to || wallet.publicKey;
         memo = record.memo || null;
       } else if (isHorizonCreateAccount(record)) {
         amount = record.starting_balance;
         asset = "XLM";
         assetIssuer = null;
         fromAddress = record.funder || "";
+        toAddress = record.account || wallet.publicKey;
       } else {
         const sacTransfer = parseSacTransferEvent(record);
         if (!sacTransfer) {
@@ -251,6 +256,7 @@ export async function processPaymentRecord(
         asset = symbol;
         assetIssuer = sacTransfer.assetIssuer;
         fromAddress = sacTransfer.from;
+        toAddress = sacTransfer.to || wallet.publicKey;
       }
 
       if (!amount || !txHash) {
@@ -647,6 +653,32 @@ export async function processPaymentRecord(
         }
 
         span.setAttribute('payment.enqueued', dispatched);
+
+        // Threat-intel feed exposure (#1159): O(1) Redis set lookups for both
+        // counterparties in one round trip; skipped when Redis is not
+        // connected. Best-effort: it must never block ingestion.
+        try {
+          const threatMatches = await threatIntelService.checkPaymentExposure({
+            walletId: wallet.id,
+            walletPublicKey: wallet.publicKey,
+            paymentId: payment.id,
+            txHash,
+            fromAddress,
+            toAddress,
+            amount,
+            asset,
+            assetIssuer,
+            receivedAt,
+          });
+          if (threatMatches.length > 0) {
+            span.setAttribute('security.threatIntelMatches', threatMatches.length);
+          }
+        } catch (threatErr: unknown) {
+          log.warn(
+            { err: threatErr instanceof Error ? threatErr.message : String(threatErr), txHash },
+            'Threat-intel exposure check skipped',
+          );
+        }
       }
 
       if (gap.hasGap) {

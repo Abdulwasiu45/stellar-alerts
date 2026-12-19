@@ -31,6 +31,7 @@ import { QueueLaneManager, QueueLane, resolveLaneForAlert } from './queue-lanes'
 import type { FilterRuleGroup } from './rules-engine';
 import { DiskSpilloverQueue, type SpilloverJob } from './queue/disk-spillover';
 import type { AmlRiskAssessment } from '@stellar-alerts/shared';
+import type { ThreatIntelAlertDetails } from '../modules/secops/threat-intel.types';
 
 const queueLog = createLogger({ module: 'Queue' });
 
@@ -59,6 +60,25 @@ export interface AlertJobData {
    * the reasons alongside the alert.
    */
   amlRisk?: AmlRiskAssessment;
+  /**
+   * Non-payment alert classification carried through the payment-alert
+   * pipeline, e.g. 'THREAT_INTEL_MATCH' (#1159). Absent for ordinary
+   * payment alerts.
+   */
+  alertType?: string;
+  /** Threat-intel indicator that matched this payment (alertType THREAT_INTEL_MATCH). */
+  threatIntel?: ThreatIntelAlertDetails;
+}
+
+/**
+ * BullMQ job id for an alert. Typed alerts (e.g. THREAT_INTEL_MATCH) about a
+ * payment must not collide with that payment's own `payment-<txHash>` job,
+ * which BullMQ would otherwise treat as a duplicate and drop.
+ */
+export function alertJobId(data: Pick<AlertJobData, 'txHash' | 'walletId' | 'alertType'>): string {
+  if (!data.alertType) return `payment-${data.txHash}`;
+  const type = data.alertType.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  return `${type}-${data.walletId}-${data.txHash}`;
 }
 
 interface WebhookDispatchMeta {
@@ -992,7 +1012,7 @@ export async function processAlertDispatch(data: AlertJobData) {
 
     // Prepare webhook payload
     const webhookPayload = {
-      event: "payment.received",
+      event: data.alertType === "THREAT_INTEL_MATCH" ? "security.threat_intel_match" : "payment.received",
       timestamp: new Date().toISOString(),
       data: {
         paymentId: data.paymentId,
@@ -1004,6 +1024,8 @@ export async function processAlertDispatch(data: AlertJobData) {
         receivedAt: data.receivedAt,
         ...(data.severity ? { severity: data.severity } : {}),
         ...(data.amlRisk ? { amlRisk: data.amlRisk } : {}),
+        ...(data.alertType ? { alertType: data.alertType } : {}),
+        ...(data.threatIntel ? { threatIntel: data.threatIntel } : {}),
       },
     };
 
@@ -1039,7 +1061,9 @@ export async function processAlertDispatch(data: AlertJobData) {
           deliverWithIdempotency(
             {
               paymentId: data.paymentId,
-              channel: "webhook",
+              // Typed alerts get their own delivery key so they are not
+              // suppressed as duplicates of the payment's own alert.
+              channel: data.alertType ? `webhook:${data.alertType.toLowerCase()}` : "webhook",
               destination: webhook.id,
               userId,
             },
@@ -1311,7 +1335,7 @@ export async function enqueuePaymentAlert(data: AlertJobData) {
     return processAlertDispatch(data);
   }
 
-  const jobId = `payment-${data.txHash}`;
+  const jobId = alertJobId(data);
   const lane = queueLaneManager ? resolveLaneForAlert(data) : undefined;
 
   try {
@@ -1344,7 +1368,7 @@ export async function enqueuePaymentAlertStrict(data: AlertJobData) {
   if (queueLaneManager) {
     const lane = resolveLaneForAlert(data);
     const job = await queueLaneManager.enqueue(lane, "dispatch-alert", data, {
-      jobId: `payment-${data.txHash}`,
+      jobId: alertJobId(data),
     });
     if (!job?.id) {
       throw new Error(`BullMQ did not confirm alert job for ${data.txHash}`);
@@ -1357,7 +1381,7 @@ export async function enqueuePaymentAlertStrict(data: AlertJobData) {
   }
 
   const job = await alertQueue.add("dispatch-alert", data, {
-    jobId: `payment-${data.txHash}`,
+    jobId: alertJobId(data),
     attempts: 5,
     backoff: {
       type: "exponential",

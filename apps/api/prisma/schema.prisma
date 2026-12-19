@@ -1295,3 +1295,78 @@ model BreakGlassGrant {
   @@index([approverId])
   @@index([workspaceId, createdAt])
 }
+
+// ── Cross-Tenant Threat Intelligence (#1159) ────────────────────────────────
+//
+// Indicators synchronized from pluggable threat-intel feeds (normalized JSON
+// or STIX 2.1 bundles): sanctioned/scam/exploiter Stellar accounts (G...),
+// malicious Soroban contracts (C...) and phishing home_domain hosts. One row
+// per (type, normalized value); each feed that reports the indicator gets a
+// ThreatIndicatorSource row so attribution, per-source confidence and
+// severity are kept. The aggregate severity/confidence is the maximum across
+// sources. Active indicators are mirrored into Redis sets for O(1) lookups
+// during payment ingestion (modules/secops/threat-intel.service.ts).
+//
+// `type`: stellar_account | soroban_contract | home_domain
+// `severity`: low | medium | high | critical
+model ThreatIndicator {
+  id          String                  @id @default(cuid())
+  type        String
+  value       String
+  severity    String                  @default("medium")
+  confidence  Int                     @default(50)
+  category    String                  @default("other")
+  label       String?
+  active      Boolean                 @default(true)
+  firstSeenAt DateTime                @default(now())
+  lastSeenAt  DateTime                @default(now())
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  sources     ThreatIndicatorSource[]
+  matches     ThreatIntelMatch[]
+
+  @@unique([type, value])
+  @@index([active, severity])
+}
+
+model ThreatIndicatorSource {
+  id          String          @id @default(cuid())
+  indicatorId String
+  indicator   ThreatIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  // Feed id from THREAT_INTEL_FEEDS (or a registered source plugin).
+  sourceId    String
+  // Upstream identifier, e.g. the STIX indicator id.
+  externalId  String?
+  severity    String
+  confidence  Int
+  category    String
+  label       String?
+  firstSeenAt DateTime        @default(now())
+  lastSeenAt  DateTime        @default(now())
+
+  @@unique([indicatorId, sourceId])
+  @@index([sourceId, lastSeenAt])
+}
+
+// One row per (indicator, wallet, transaction) exposure, real-time or found
+// by the retroactive scan. The unique key makes alert emission idempotent.
+model ThreatIntelMatch {
+  id             String          @id @default(cuid())
+  indicatorId    String
+  indicator      ThreatIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  walletId       String
+  workspaceId    String?
+  paymentId      String?
+  txHash         String
+  matchedAddress String
+  // 'counterparty' (the other side of the payment) | 'wallet' (the watched wallet itself)
+  matchedRole    String
+  // 'realtime' | 'retroactive'
+  origin         String
+  severity       String
+  createdAt      DateTime        @default(now())
+
+  @@unique([indicatorId, walletId, txHash])
+  @@index([walletId, createdAt])
+  @@index([workspaceId, createdAt])
+}

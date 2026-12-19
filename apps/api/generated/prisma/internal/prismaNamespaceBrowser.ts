@@ -108,7 +108,10 @@ export const ModelName = {
   WorkspaceInvitation: 'WorkspaceInvitation',
   WorkspaceAuditLog: 'WorkspaceAuditLog',
   PlatformAuditLog: 'PlatformAuditLog',
-  BreakGlassGrant: 'BreakGlassGrant'
+  BreakGlassGrant: 'BreakGlassGrant',
+  ThreatIndicator: 'ThreatIndicator',
+  ThreatIndicatorSource: 'ThreatIndicatorSource',
+  ThreatIntelMatch: 'ThreatIntelMatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1052,6 +1055,57 @@ export const BreakGlassGrantScalarFieldEnum = {
 } as const
 
 export type BreakGlassGrantScalarFieldEnum = (typeof BreakGlassGrantScalarFieldEnum)[keyof typeof BreakGlassGrantScalarFieldEnum]
+
+
+export const ThreatIndicatorScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  value: 'value',
+  severity: 'severity',
+  confidence: 'confidence',
+  category: 'category',
+  label: 'label',
+  active: 'active',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ThreatIndicatorScalarFieldEnum = (typeof ThreatIndicatorScalarFieldEnum)[keyof typeof ThreatIndicatorScalarFieldEnum]
+
+
+export const ThreatIndicatorSourceScalarFieldEnum = {
+  id: 'id',
+  indicatorId: 'indicatorId',
+  sourceId: 'sourceId',
+  externalId: 'externalId',
+  severity: 'severity',
+  confidence: 'confidence',
+  category: 'category',
+  label: 'label',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type ThreatIndicatorSourceScalarFieldEnum = (typeof ThreatIndicatorSourceScalarFieldEnum)[keyof typeof ThreatIndicatorSourceScalarFieldEnum]
+
+
+export const ThreatIntelMatchScalarFieldEnum = {
+  id: 'id',
+  indicatorId: 'indicatorId',
+  walletId: 'walletId',
+  workspaceId: 'workspaceId',
+  paymentId: 'paymentId',
+  txHash: 'txHash',
+  matchedAddress: 'matchedAddress',
+  matchedRole: 'matchedRole',
+  origin: 'origin',
+  severity: 'severity',
+  createdAt: 'createdAt'
+} as const
+
+export type ThreatIntelMatchScalarFieldEnum = (typeof ThreatIntelMatchScalarFieldEnum)[keyof typeof ThreatIntelMatchScalarFieldEnum]
 
 
 export const SortOrder = {

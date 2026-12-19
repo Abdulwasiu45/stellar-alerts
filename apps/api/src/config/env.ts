@@ -23,6 +23,7 @@ export const SECRET_ENV_KEYS: readonly string[] = [
   "ARCHIVE_SECRET_ACCESS_KEY",
   "ARCHIVE_ACCESS_KEY_ID",
   "BREAK_GLASS_TOKEN_SECRET",
+  "THREAT_INTEL_FEEDS",
 ];
 
 const envSchema = z.object({
@@ -368,6 +369,35 @@ const envSchema = z.object({
     .default(60),
   // Default for the per-grant `notifyOwner` flag (email workspace Owners on activation).
   BREAK_GLASS_NOTIFY_OWNER_DEFAULT: z.enum(["true", "false"]).optional().default("true"),
+  // ── Threat-intelligence feed ingestor (#1159) ───────────────────────────
+  // Spawn workers/threat-intel-sync.worker.ts under the supervisor.
+  THREAT_INTEL_WORKER_ENABLED: z.enum(["true", "false"]).optional().default("false"),
+  // JSON array of feed sources: [{"id","url","format":"json"|"stix",
+  // "headers"?, "defaultSeverity"?, "defaultConfidence"?, "defaultCategory"?}].
+  // Treated as a secret because headers may carry feed API keys.
+  THREAT_INTEL_FEEDS: z.string().optional().default(""),
+  // Repeat interval of the BullMQ sync job.
+  THREAT_INTEL_SYNC_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(60_000)
+    .optional()
+    .default(60 * 60 * 1000),
+  THREAT_INTEL_FETCH_TIMEOUT_MS: z.coerce.number().int().positive().optional().default(15_000),
+  // Feeds larger than this are rejected instead of parsed.
+  THREAT_INTEL_MAX_FEED_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .default(20 * 1024 * 1024),
+  // Look-back window of the retroactive exposure scan for new indicators.
+  THREAT_INTEL_RETRO_SCAN_DAYS: z.coerce.number().int().min(1).max(365).optional().default(30),
+  // New indicators at or above this severity trigger a retroactive scan.
+  THREAT_INTEL_RETRO_SCAN_MIN_SEVERITY: z
+    .enum(["low", "medium", "high", "critical"])
+    .optional()
+    .default("high"),
 });
 export type Env = z.infer<typeof envSchema>;
 

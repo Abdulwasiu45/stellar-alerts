@@ -454,7 +454,10 @@ export const ModelName = {
   WorkspaceInvitation: 'WorkspaceInvitation',
   WorkspaceAuditLog: 'WorkspaceAuditLog',
   PlatformAuditLog: 'PlatformAuditLog',
-  BreakGlassGrant: 'BreakGlassGrant'
+  BreakGlassGrant: 'BreakGlassGrant',
+  ThreatIndicator: 'ThreatIndicator',
+  ThreatIndicatorSource: 'ThreatIndicatorSource',
+  ThreatIntelMatch: 'ThreatIntelMatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -470,7 +473,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "webAuthnCredential" | "apiKey" | "wallet" | "ingestionCursor" | "payment" | "paymentArchive" | "archiveManifest" | "archiveCursor" | "outboxEvent" | "notificationPreference" | "deliveryLog" | "paymentChecksum" | "dailyChecksumRoot" | "alertRule" | "alertRuleDispatchLog" | "telegramSyncCode" | "whatsAppDeliveryLog" | "webhook" | "webhookLog" | "webhookCircuitBreaker" | "exportJob" | "transactionSimulation" | "sorobanEventSnapshot" | "sorobanStateAudit" | "sorobanContractSubscription" | "sacTokenMintBurnEvent" | "sacTokenSupply" | "multisigTreasury" | "multisigSignerWatcher" | "pendingMultisigTransaction" | "anchorTransactionWatch" | "anchorTransactionEvent" | "dexSwapWatch" | "sorobanTopicIndex" | "sorobanTopicIndexCursor" | "dexSwapEvent" | "securityAuditLog" | "notificationDelivery" | "notificationDeliveryAttempt" | "deduplicationLog" | "deadLetter" | "webhookSandboxReplay" | "deadLetterAudit" | "mfaRecoveryCode" | "refreshSession" | "refreshTokenHistory" | "contractWasmAudit" | "contractAbiRegistry" | "timeSeriesRollup" | "sorobanRentObservation" | "workspace" | "workspaceMember" | "memberExperience" | "workspaceInvitation" | "workspaceAuditLog" | "platformAuditLog" | "breakGlassGrant"
+    modelProps: "user" | "webAuthnCredential" | "apiKey" | "wallet" | "ingestionCursor" | "payment" | "paymentArchive" | "archiveManifest" | "archiveCursor" | "outboxEvent" | "notificationPreference" | "deliveryLog" | "paymentChecksum" | "dailyChecksumRoot" | "alertRule" | "alertRuleDispatchLog" | "telegramSyncCode" | "whatsAppDeliveryLog" | "webhook" | "webhookLog" | "webhookCircuitBreaker" | "exportJob" | "transactionSimulation" | "sorobanEventSnapshot" | "sorobanStateAudit" | "sorobanContractSubscription" | "sacTokenMintBurnEvent" | "sacTokenSupply" | "multisigTreasury" | "multisigSignerWatcher" | "pendingMultisigTransaction" | "anchorTransactionWatch" | "anchorTransactionEvent" | "dexSwapWatch" | "sorobanTopicIndex" | "sorobanTopicIndexCursor" | "dexSwapEvent" | "securityAuditLog" | "notificationDelivery" | "notificationDeliveryAttempt" | "deduplicationLog" | "deadLetter" | "webhookSandboxReplay" | "deadLetterAudit" | "mfaRecoveryCode" | "refreshSession" | "refreshTokenHistory" | "contractWasmAudit" | "contractAbiRegistry" | "timeSeriesRollup" | "sorobanRentObservation" | "workspace" | "workspaceMember" | "memberExperience" | "workspaceInvitation" | "workspaceAuditLog" | "platformAuditLog" | "breakGlassGrant" | "threatIndicator" | "threatIndicatorSource" | "threatIntelMatch"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4766,6 +4769,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ThreatIndicator: {
+      payload: Prisma.$ThreatIndicatorPayload<ExtArgs>
+      fields: Prisma.ThreatIndicatorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ThreatIndicatorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ThreatIndicatorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        findFirst: {
+          args: Prisma.ThreatIndicatorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ThreatIndicatorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        findMany: {
+          args: Prisma.ThreatIndicatorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>[]
+        }
+        create: {
+          args: Prisma.ThreatIndicatorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        createMany: {
+          args: Prisma.ThreatIndicatorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ThreatIndicatorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>[]
+        }
+        delete: {
+          args: Prisma.ThreatIndicatorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        update: {
+          args: Prisma.ThreatIndicatorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        deleteMany: {
+          args: Prisma.ThreatIndicatorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ThreatIndicatorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ThreatIndicatorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>[]
+        }
+        upsert: {
+          args: Prisma.ThreatIndicatorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorPayload>
+        }
+        aggregate: {
+          args: Prisma.ThreatIndicatorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateThreatIndicator>
+        }
+        groupBy: {
+          args: Prisma.ThreatIndicatorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIndicatorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ThreatIndicatorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIndicatorCountAggregateOutputType> | number
+        }
+      }
+    }
+    ThreatIndicatorSource: {
+      payload: Prisma.$ThreatIndicatorSourcePayload<ExtArgs>
+      fields: Prisma.ThreatIndicatorSourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ThreatIndicatorSourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ThreatIndicatorSourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        findFirst: {
+          args: Prisma.ThreatIndicatorSourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ThreatIndicatorSourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        findMany: {
+          args: Prisma.ThreatIndicatorSourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>[]
+        }
+        create: {
+          args: Prisma.ThreatIndicatorSourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        createMany: {
+          args: Prisma.ThreatIndicatorSourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ThreatIndicatorSourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>[]
+        }
+        delete: {
+          args: Prisma.ThreatIndicatorSourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        update: {
+          args: Prisma.ThreatIndicatorSourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.ThreatIndicatorSourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ThreatIndicatorSourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ThreatIndicatorSourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.ThreatIndicatorSourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIndicatorSourcePayload>
+        }
+        aggregate: {
+          args: Prisma.ThreatIndicatorSourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateThreatIndicatorSource>
+        }
+        groupBy: {
+          args: Prisma.ThreatIndicatorSourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIndicatorSourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ThreatIndicatorSourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIndicatorSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    ThreatIntelMatch: {
+      payload: Prisma.$ThreatIntelMatchPayload<ExtArgs>
+      fields: Prisma.ThreatIntelMatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ThreatIntelMatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ThreatIntelMatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        findFirst: {
+          args: Prisma.ThreatIntelMatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ThreatIntelMatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        findMany: {
+          args: Prisma.ThreatIntelMatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>[]
+        }
+        create: {
+          args: Prisma.ThreatIntelMatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        createMany: {
+          args: Prisma.ThreatIntelMatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ThreatIntelMatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>[]
+        }
+        delete: {
+          args: Prisma.ThreatIntelMatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        update: {
+          args: Prisma.ThreatIntelMatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.ThreatIntelMatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ThreatIntelMatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ThreatIntelMatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.ThreatIntelMatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreatIntelMatchPayload>
+        }
+        aggregate: {
+          args: Prisma.ThreatIntelMatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateThreatIntelMatch>
+        }
+        groupBy: {
+          args: Prisma.ThreatIntelMatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIntelMatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ThreatIntelMatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreatIntelMatchCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5732,6 +5957,57 @@ export const BreakGlassGrantScalarFieldEnum = {
 export type BreakGlassGrantScalarFieldEnum = (typeof BreakGlassGrantScalarFieldEnum)[keyof typeof BreakGlassGrantScalarFieldEnum]
 
 
+export const ThreatIndicatorScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  value: 'value',
+  severity: 'severity',
+  confidence: 'confidence',
+  category: 'category',
+  label: 'label',
+  active: 'active',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ThreatIndicatorScalarFieldEnum = (typeof ThreatIndicatorScalarFieldEnum)[keyof typeof ThreatIndicatorScalarFieldEnum]
+
+
+export const ThreatIndicatorSourceScalarFieldEnum = {
+  id: 'id',
+  indicatorId: 'indicatorId',
+  sourceId: 'sourceId',
+  externalId: 'externalId',
+  severity: 'severity',
+  confidence: 'confidence',
+  category: 'category',
+  label: 'label',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type ThreatIndicatorSourceScalarFieldEnum = (typeof ThreatIndicatorSourceScalarFieldEnum)[keyof typeof ThreatIndicatorSourceScalarFieldEnum]
+
+
+export const ThreatIntelMatchScalarFieldEnum = {
+  id: 'id',
+  indicatorId: 'indicatorId',
+  walletId: 'walletId',
+  workspaceId: 'workspaceId',
+  paymentId: 'paymentId',
+  txHash: 'txHash',
+  matchedAddress: 'matchedAddress',
+  matchedRole: 'matchedRole',
+  origin: 'origin',
+  severity: 'severity',
+  createdAt: 'createdAt'
+} as const
+
+export type ThreatIntelMatchScalarFieldEnum = (typeof ThreatIntelMatchScalarFieldEnum)[keyof typeof ThreatIntelMatchScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -6085,6 +6361,9 @@ export type GlobalOmitConfig = {
   workspaceAuditLog?: Prisma.WorkspaceAuditLogOmit
   platformAuditLog?: Prisma.PlatformAuditLogOmit
   breakGlassGrant?: Prisma.BreakGlassGrantOmit
+  threatIndicator?: Prisma.ThreatIndicatorOmit
+  threatIndicatorSource?: Prisma.ThreatIndicatorSourceOmit
+  threatIntelMatch?: Prisma.ThreatIntelMatchOmit
 }
 
 /* Types for Logging */
