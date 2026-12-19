@@ -52,6 +52,7 @@ describe('exports routes (#321)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mocks.requiredPermissions.length = 0;
     app = Fastify();
     await app.register(exportsRoutes);
     await app.ready();
@@ -69,6 +70,7 @@ describe('exports routes (#321)', () => {
     it.each([
       ['POST', '/exports'],
       ['GET', '/exports'],
+      ['GET', '/exports/payments'],
       ['GET', '/exports/job-1'],
     ] as const)('%s %s requires a bearer token', async (method, url) => {
       const res = await app.inject({ method, url, payload: method === 'POST' ? { type: 'ledger_csv' } : undefined });
