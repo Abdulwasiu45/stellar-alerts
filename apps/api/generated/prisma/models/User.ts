@@ -238,6 +238,8 @@ export type UserWhereInput = {
   invitationsSent?: Prisma.WorkspaceInvitationListRelationFilter
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogListRelationFilter
   platformAuditLogs?: Prisma.PlatformAuditLogListRelationFilter
+  breakGlassRequests?: Prisma.BreakGlassGrantListRelationFilter
+  breakGlassApprovals?: Prisma.BreakGlassGrantListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -274,6 +276,8 @@ export type UserOrderByWithRelationInput = {
   invitationsSent?: Prisma.WorkspaceInvitationOrderByRelationAggregateInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogOrderByRelationAggregateInput
   platformAuditLogs?: Prisma.PlatformAuditLogOrderByRelationAggregateInput
+  breakGlassRequests?: Prisma.BreakGlassGrantOrderByRelationAggregateInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -313,6 +317,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   invitationsSent?: Prisma.WorkspaceInvitationListRelationFilter
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogListRelationFilter
   platformAuditLogs?: Prisma.PlatformAuditLogListRelationFilter
+  breakGlassRequests?: Prisma.BreakGlassGrantListRelationFilter
+  breakGlassApprovals?: Prisma.BreakGlassGrantListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -379,6 +385,8 @@ export type UserCreateInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -415,6 +423,8 @@ export type UserUncheckedCreateInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserUpdateInput = {
@@ -451,6 +461,8 @@ export type UserUpdateInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -487,6 +499,8 @@ export type UserUncheckedUpdateInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -941,6 +955,36 @@ export type UserUpdateOneWithoutPlatformAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlatformAuditLogsInput, Prisma.UserUpdateWithoutPlatformAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutPlatformAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutBreakGlassRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedCreateWithoutBreakGlassRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBreakGlassRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutBreakGlassApprovalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedCreateWithoutBreakGlassApprovalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBreakGlassApprovalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBreakGlassRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedCreateWithoutBreakGlassRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBreakGlassRequestsInput
+  upsert?: Prisma.UserUpsertWithoutBreakGlassRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBreakGlassRequestsInput, Prisma.UserUpdateWithoutBreakGlassRequestsInput>, Prisma.UserUncheckedUpdateWithoutBreakGlassRequestsInput>
+}
+
+export type UserUpdateOneWithoutBreakGlassApprovalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedCreateWithoutBreakGlassApprovalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBreakGlassApprovalsInput
+  upsert?: Prisma.UserUpsertWithoutBreakGlassApprovalsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBreakGlassApprovalsInput, Prisma.UserUpdateWithoutBreakGlassApprovalsInput>, Prisma.UserUncheckedUpdateWithoutBreakGlassApprovalsInput>
+}
+
 export type UserCreateWithoutWebAuthnCredentialsInput = {
   id?: string
   email: string
@@ -974,6 +1018,8 @@ export type UserCreateWithoutWebAuthnCredentialsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWebAuthnCredentialsInput = {
@@ -1009,6 +1055,8 @@ export type UserUncheckedCreateWithoutWebAuthnCredentialsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWebAuthnCredentialsInput = {
@@ -1060,6 +1108,8 @@ export type UserUpdateWithoutWebAuthnCredentialsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebAuthnCredentialsInput = {
@@ -1095,6 +1145,8 @@ export type UserUncheckedUpdateWithoutWebAuthnCredentialsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutApiKeysInput = {
@@ -1130,6 +1182,8 @@ export type UserCreateWithoutApiKeysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutApiKeysInput = {
@@ -1165,6 +1219,8 @@ export type UserUncheckedCreateWithoutApiKeysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutApiKeysInput = {
@@ -1216,6 +1272,8 @@ export type UserUpdateWithoutApiKeysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiKeysInput = {
@@ -1251,6 +1309,8 @@ export type UserUncheckedUpdateWithoutApiKeysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutWalletsInput = {
@@ -1286,6 +1346,8 @@ export type UserCreateWithoutWalletsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWalletsInput = {
@@ -1321,6 +1383,8 @@ export type UserUncheckedCreateWithoutWalletsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWalletsInput = {
@@ -1372,6 +1436,8 @@ export type UserUpdateWithoutWalletsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletsInput = {
@@ -1407,6 +1473,8 @@ export type UserUncheckedUpdateWithoutWalletsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutNotifyPrefsInput = {
@@ -1442,6 +1510,8 @@ export type UserCreateWithoutNotifyPrefsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutNotifyPrefsInput = {
@@ -1477,6 +1547,8 @@ export type UserUncheckedCreateWithoutNotifyPrefsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutNotifyPrefsInput = {
@@ -1528,6 +1600,8 @@ export type UserUpdateWithoutNotifyPrefsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotifyPrefsInput = {
@@ -1563,6 +1637,8 @@ export type UserUncheckedUpdateWithoutNotifyPrefsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutAlertRulesInput = {
@@ -1598,6 +1674,8 @@ export type UserCreateWithoutAlertRulesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutAlertRulesInput = {
@@ -1633,6 +1711,8 @@ export type UserUncheckedCreateWithoutAlertRulesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutAlertRulesInput = {
@@ -1684,6 +1764,8 @@ export type UserUpdateWithoutAlertRulesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAlertRulesInput = {
@@ -1719,6 +1801,8 @@ export type UserUncheckedUpdateWithoutAlertRulesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutTelegramSyncCodesInput = {
@@ -1754,6 +1838,8 @@ export type UserCreateWithoutTelegramSyncCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutTelegramSyncCodesInput = {
@@ -1789,6 +1875,8 @@ export type UserUncheckedCreateWithoutTelegramSyncCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutTelegramSyncCodesInput = {
@@ -1840,6 +1928,8 @@ export type UserUpdateWithoutTelegramSyncCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTelegramSyncCodesInput = {
@@ -1875,6 +1965,8 @@ export type UserUncheckedUpdateWithoutTelegramSyncCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutWebhooksInput = {
@@ -1910,6 +2002,8 @@ export type UserCreateWithoutWebhooksInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWebhooksInput = {
@@ -1945,6 +2039,8 @@ export type UserUncheckedCreateWithoutWebhooksInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWebhooksInput = {
@@ -1996,6 +2092,8 @@ export type UserUpdateWithoutWebhooksInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhooksInput = {
@@ -2031,6 +2129,8 @@ export type UserUncheckedUpdateWithoutWebhooksInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutExportJobsInput = {
@@ -2066,6 +2166,8 @@ export type UserCreateWithoutExportJobsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutExportJobsInput = {
@@ -2101,6 +2203,8 @@ export type UserUncheckedCreateWithoutExportJobsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutExportJobsInput = {
@@ -2152,6 +2256,8 @@ export type UserUpdateWithoutExportJobsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExportJobsInput = {
@@ -2187,6 +2293,8 @@ export type UserUncheckedUpdateWithoutExportJobsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutSimulationsInput = {
@@ -2222,6 +2330,8 @@ export type UserCreateWithoutSimulationsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutSimulationsInput = {
@@ -2257,6 +2367,8 @@ export type UserUncheckedCreateWithoutSimulationsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutSimulationsInput = {
@@ -2308,6 +2420,8 @@ export type UserUpdateWithoutSimulationsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSimulationsInput = {
@@ -2343,6 +2457,8 @@ export type UserUncheckedUpdateWithoutSimulationsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutSorobanSubscriptionsInput = {
@@ -2378,6 +2494,8 @@ export type UserCreateWithoutSorobanSubscriptionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutSorobanSubscriptionsInput = {
@@ -2413,6 +2531,8 @@ export type UserUncheckedCreateWithoutSorobanSubscriptionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutSorobanSubscriptionsInput = {
@@ -2464,6 +2584,8 @@ export type UserUpdateWithoutSorobanSubscriptionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSorobanSubscriptionsInput = {
@@ -2499,6 +2621,8 @@ export type UserUncheckedUpdateWithoutSorobanSubscriptionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutMultisigSignerWatchesInput = {
@@ -2534,6 +2658,8 @@ export type UserCreateWithoutMultisigSignerWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutMultisigSignerWatchesInput = {
@@ -2569,6 +2695,8 @@ export type UserUncheckedCreateWithoutMultisigSignerWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutMultisigSignerWatchesInput = {
@@ -2620,6 +2748,8 @@ export type UserUpdateWithoutMultisigSignerWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMultisigSignerWatchesInput = {
@@ -2655,6 +2785,8 @@ export type UserUncheckedUpdateWithoutMultisigSignerWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutAnchorWatchesInput = {
@@ -2690,6 +2822,8 @@ export type UserCreateWithoutAnchorWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutAnchorWatchesInput = {
@@ -2725,6 +2859,8 @@ export type UserUncheckedCreateWithoutAnchorWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutAnchorWatchesInput = {
@@ -2776,6 +2912,8 @@ export type UserUpdateWithoutAnchorWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAnchorWatchesInput = {
@@ -2811,6 +2949,8 @@ export type UserUncheckedUpdateWithoutAnchorWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutDexSwapWatchesInput = {
@@ -2846,6 +2986,8 @@ export type UserCreateWithoutDexSwapWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutDexSwapWatchesInput = {
@@ -2881,6 +3023,8 @@ export type UserUncheckedCreateWithoutDexSwapWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutDexSwapWatchesInput = {
@@ -2932,6 +3076,8 @@ export type UserUpdateWithoutDexSwapWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDexSwapWatchesInput = {
@@ -2967,6 +3113,8 @@ export type UserUncheckedUpdateWithoutDexSwapWatchesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutNotificationDeliveriesInput = {
@@ -3002,6 +3150,8 @@ export type UserCreateWithoutNotificationDeliveriesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutNotificationDeliveriesInput = {
@@ -3037,6 +3187,8 @@ export type UserUncheckedCreateWithoutNotificationDeliveriesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutNotificationDeliveriesInput = {
@@ -3088,6 +3240,8 @@ export type UserUpdateWithoutNotificationDeliveriesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationDeliveriesInput = {
@@ -3123,6 +3277,8 @@ export type UserUncheckedUpdateWithoutNotificationDeliveriesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutDeliveryAttemptsInput = {
@@ -3158,6 +3314,8 @@ export type UserCreateWithoutDeliveryAttemptsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutDeliveryAttemptsInput = {
@@ -3193,6 +3351,8 @@ export type UserUncheckedCreateWithoutDeliveryAttemptsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutDeliveryAttemptsInput = {
@@ -3244,6 +3404,8 @@ export type UserUpdateWithoutDeliveryAttemptsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeliveryAttemptsInput = {
@@ -3279,6 +3441,8 @@ export type UserUncheckedUpdateWithoutDeliveryAttemptsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutDeadLettersInput = {
@@ -3314,6 +3478,8 @@ export type UserCreateWithoutDeadLettersInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutDeadLettersInput = {
@@ -3349,6 +3515,8 @@ export type UserUncheckedCreateWithoutDeadLettersInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutDeadLettersInput = {
@@ -3400,6 +3568,8 @@ export type UserUpdateWithoutDeadLettersInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeadLettersInput = {
@@ -3435,6 +3605,8 @@ export type UserUncheckedUpdateWithoutDeadLettersInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutWebhookSandboxReplaysInput = {
@@ -3470,6 +3642,8 @@ export type UserCreateWithoutWebhookSandboxReplaysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWebhookSandboxReplaysInput = {
@@ -3505,6 +3679,8 @@ export type UserUncheckedCreateWithoutWebhookSandboxReplaysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWebhookSandboxReplaysInput = {
@@ -3556,6 +3732,8 @@ export type UserUpdateWithoutWebhookSandboxReplaysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhookSandboxReplaysInput = {
@@ -3591,6 +3769,8 @@ export type UserUncheckedUpdateWithoutWebhookSandboxReplaysInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutMfaRecoveryCodesInput = {
@@ -3626,6 +3806,8 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
@@ -3661,6 +3843,8 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
@@ -3712,6 +3896,8 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
@@ -3747,6 +3933,8 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutRefreshSessionsInput = {
@@ -3782,6 +3970,8 @@ export type UserCreateWithoutRefreshSessionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutRefreshSessionsInput = {
@@ -3817,6 +4007,8 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutRefreshSessionsInput = {
@@ -3868,6 +4060,8 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -3903,6 +4097,8 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutWorkspaceMembershipsInput = {
@@ -3938,6 +4134,8 @@ export type UserCreateWithoutWorkspaceMembershipsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWorkspaceMembershipsInput = {
@@ -3973,6 +4171,8 @@ export type UserUncheckedCreateWithoutWorkspaceMembershipsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWorkspaceMembershipsInput = {
@@ -4024,6 +4224,8 @@ export type UserUpdateWithoutWorkspaceMembershipsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkspaceMembershipsInput = {
@@ -4059,6 +4261,8 @@ export type UserUncheckedUpdateWithoutWorkspaceMembershipsInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutGrantedExperiencesInput = {
@@ -4094,6 +4298,8 @@ export type UserCreateWithoutGrantedExperiencesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutGrantedExperiencesInput = {
@@ -4129,6 +4335,8 @@ export type UserUncheckedCreateWithoutGrantedExperiencesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutGrantedExperiencesInput = {
@@ -4180,6 +4388,8 @@ export type UserUpdateWithoutGrantedExperiencesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantedExperiencesInput = {
@@ -4215,6 +4425,8 @@ export type UserUncheckedUpdateWithoutGrantedExperiencesInput = {
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutInvitationsSentInput = {
@@ -4250,6 +4462,8 @@ export type UserCreateWithoutInvitationsSentInput = {
   grantedExperiences?: Prisma.MemberExperienceCreateNestedManyWithoutGrantedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutInvitationsSentInput = {
@@ -4285,6 +4499,8 @@ export type UserUncheckedCreateWithoutInvitationsSentInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedCreateNestedManyWithoutGrantedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutInvitationsSentInput = {
@@ -4336,6 +4552,8 @@ export type UserUpdateWithoutInvitationsSentInput = {
   grantedExperiences?: Prisma.MemberExperienceUpdateManyWithoutGrantedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitationsSentInput = {
@@ -4371,6 +4589,8 @@ export type UserUncheckedUpdateWithoutInvitationsSentInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedUpdateManyWithoutGrantedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutWorkspaceAuditLogsInput = {
@@ -4406,6 +4626,8 @@ export type UserCreateWithoutWorkspaceAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceCreateNestedManyWithoutGrantedByInput
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutWorkspaceAuditLogsInput = {
@@ -4441,6 +4663,8 @@ export type UserUncheckedCreateWithoutWorkspaceAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedCreateNestedManyWithoutGrantedByInput
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutWorkspaceAuditLogsInput = {
@@ -4492,6 +4716,8 @@ export type UserUpdateWithoutWorkspaceAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUpdateManyWithoutGrantedByNestedInput
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkspaceAuditLogsInput = {
@@ -4527,6 +4753,8 @@ export type UserUncheckedUpdateWithoutWorkspaceAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedUpdateManyWithoutGrantedByNestedInput
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
 }
 
 export type UserCreateWithoutPlatformAuditLogsInput = {
@@ -4562,6 +4790,8 @@ export type UserCreateWithoutPlatformAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceCreateNestedManyWithoutGrantedByInput
   invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
 }
 
 export type UserUncheckedCreateWithoutPlatformAuditLogsInput = {
@@ -4597,6 +4827,8 @@ export type UserUncheckedCreateWithoutPlatformAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedCreateNestedManyWithoutGrantedByInput
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
 }
 
 export type UserCreateOrConnectWithoutPlatformAuditLogsInput = {
@@ -4648,6 +4880,8 @@ export type UserUpdateWithoutPlatformAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUpdateManyWithoutGrantedByNestedInput
   invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlatformAuditLogsInput = {
@@ -4683,6 +4917,336 @@ export type UserUncheckedUpdateWithoutPlatformAuditLogsInput = {
   grantedExperiences?: Prisma.MemberExperienceUncheckedUpdateManyWithoutGrantedByNestedInput
   invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
+}
+
+export type UserCreateWithoutBreakGlassRequestsInput = {
+  id?: string
+  email: string
+  displayName?: string | null
+  platformRole?: string
+  defaultWorkspaceId?: string | null
+  onboardingCompletedAt?: Date | string | null
+  mfaSecret?: string | null
+  mfaEnabled?: boolean
+  createdAt?: Date | string
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  exportJobs?: Prisma.ExportJobCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+  notifyPrefs?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionCreateNestedManyWithoutUserInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherCreateNestedManyWithoutUserInput
+  anchorWatches?: Prisma.AnchorTransactionWatchCreateNestedManyWithoutUserInput
+  dexSwapWatches?: Prisma.DexSwapWatchCreateNestedManyWithoutUserInput
+  alertRules?: Prisma.AlertRuleCreateNestedManyWithoutUserInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptCreateNestedManyWithoutUserInput
+  deadLetters?: Prisma.DeadLetterCreateNestedManyWithoutUserInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeCreateNestedManyWithoutUserInput
+  notificationDeliveries?: Prisma.NotificationDeliveryCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeCreateNestedManyWithoutUserInput
+  simulations?: Prisma.TransactionSimulationCreateNestedManyWithoutUserInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialCreateNestedManyWithoutUserInput
+  workspaceMemberships?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  grantedExperiences?: Prisma.MemberExperienceCreateNestedManyWithoutGrantedByInput
+  invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
+  platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantCreateNestedManyWithoutApproverInput
+}
+
+export type UserUncheckedCreateWithoutBreakGlassRequestsInput = {
+  id?: string
+  email: string
+  displayName?: string | null
+  platformRole?: string
+  defaultWorkspaceId?: string | null
+  onboardingCompletedAt?: Date | string | null
+  mfaSecret?: string | null
+  mfaEnabled?: boolean
+  createdAt?: Date | string
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  exportJobs?: Prisma.ExportJobUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+  notifyPrefs?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUncheckedCreateNestedManyWithoutUserInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUncheckedCreateNestedManyWithoutUserInput
+  dexSwapWatches?: Prisma.DexSwapWatchUncheckedCreateNestedManyWithoutUserInput
+  alertRules?: Prisma.AlertRuleUncheckedCreateNestedManyWithoutUserInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUncheckedCreateNestedManyWithoutUserInput
+  deadLetters?: Prisma.DeadLetterUncheckedCreateNestedManyWithoutUserInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUncheckedCreateNestedManyWithoutUserInput
+  simulations?: Prisma.TransactionSimulationUncheckedCreateNestedManyWithoutUserInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUncheckedCreateNestedManyWithoutUserInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  grantedExperiences?: Prisma.MemberExperienceUncheckedCreateNestedManyWithoutGrantedByInput
+  invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutApproverInput
+}
+
+export type UserCreateOrConnectWithoutBreakGlassRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedCreateWithoutBreakGlassRequestsInput>
+}
+
+export type UserCreateWithoutBreakGlassApprovalsInput = {
+  id?: string
+  email: string
+  displayName?: string | null
+  platformRole?: string
+  defaultWorkspaceId?: string | null
+  onboardingCompletedAt?: Date | string | null
+  mfaSecret?: string | null
+  mfaEnabled?: boolean
+  createdAt?: Date | string
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  exportJobs?: Prisma.ExportJobCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+  notifyPrefs?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionCreateNestedManyWithoutUserInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherCreateNestedManyWithoutUserInput
+  anchorWatches?: Prisma.AnchorTransactionWatchCreateNestedManyWithoutUserInput
+  dexSwapWatches?: Prisma.DexSwapWatchCreateNestedManyWithoutUserInput
+  alertRules?: Prisma.AlertRuleCreateNestedManyWithoutUserInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptCreateNestedManyWithoutUserInput
+  deadLetters?: Prisma.DeadLetterCreateNestedManyWithoutUserInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeCreateNestedManyWithoutUserInput
+  notificationDeliveries?: Prisma.NotificationDeliveryCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeCreateNestedManyWithoutUserInput
+  simulations?: Prisma.TransactionSimulationCreateNestedManyWithoutUserInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialCreateNestedManyWithoutUserInput
+  workspaceMemberships?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  grantedExperiences?: Prisma.MemberExperienceCreateNestedManyWithoutGrantedByInput
+  invitationsSent?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogCreateNestedManyWithoutActorInput
+  platformAuditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantCreateNestedManyWithoutRequesterInput
+}
+
+export type UserUncheckedCreateWithoutBreakGlassApprovalsInput = {
+  id?: string
+  email: string
+  displayName?: string | null
+  platformRole?: string
+  defaultWorkspaceId?: string | null
+  onboardingCompletedAt?: Date | string | null
+  mfaSecret?: string | null
+  mfaEnabled?: boolean
+  createdAt?: Date | string
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  exportJobs?: Prisma.ExportJobUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+  notifyPrefs?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUncheckedCreateNestedManyWithoutUserInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUncheckedCreateNestedManyWithoutUserInput
+  dexSwapWatches?: Prisma.DexSwapWatchUncheckedCreateNestedManyWithoutUserInput
+  alertRules?: Prisma.AlertRuleUncheckedCreateNestedManyWithoutUserInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUncheckedCreateNestedManyWithoutUserInput
+  deadLetters?: Prisma.DeadLetterUncheckedCreateNestedManyWithoutUserInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUncheckedCreateNestedManyWithoutUserInput
+  simulations?: Prisma.TransactionSimulationUncheckedCreateNestedManyWithoutUserInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUncheckedCreateNestedManyWithoutUserInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  grantedExperiences?: Prisma.MemberExperienceUncheckedCreateNestedManyWithoutGrantedByInput
+  invitationsSent?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedCreateNestedManyWithoutActorInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutActorInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedCreateNestedManyWithoutRequesterInput
+}
+
+export type UserCreateOrConnectWithoutBreakGlassApprovalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedCreateWithoutBreakGlassApprovalsInput>
+}
+
+export type UserUpsertWithoutBreakGlassRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedUpdateWithoutBreakGlassRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedCreateWithoutBreakGlassRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBreakGlassRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBreakGlassRequestsInput, Prisma.UserUncheckedUpdateWithoutBreakGlassRequestsInput>
+}
+
+export type UserUpdateWithoutBreakGlassRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  exportJobs?: Prisma.ExportJobUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+  notifyPrefs?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUpdateManyWithoutUserNestedInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUpdateManyWithoutUserNestedInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUpdateManyWithoutUserNestedInput
+  dexSwapWatches?: Prisma.DexSwapWatchUpdateManyWithoutUserNestedInput
+  alertRules?: Prisma.AlertRuleUpdateManyWithoutUserNestedInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUpdateManyWithoutUserNestedInput
+  deadLetters?: Prisma.DeadLetterUpdateManyWithoutUserNestedInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUpdateManyWithoutUserNestedInput
+  simulations?: Prisma.TransactionSimulationUpdateManyWithoutUserNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUpdateManyWithoutUserNestedInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  grantedExperiences?: Prisma.MemberExperienceUpdateManyWithoutGrantedByNestedInput
+  invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUpdateManyWithoutApproverNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBreakGlassRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  exportJobs?: Prisma.ExportJobUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  notifyPrefs?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUncheckedUpdateManyWithoutUserNestedInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUncheckedUpdateManyWithoutUserNestedInput
+  dexSwapWatches?: Prisma.DexSwapWatchUncheckedUpdateManyWithoutUserNestedInput
+  alertRules?: Prisma.AlertRuleUncheckedUpdateManyWithoutUserNestedInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUncheckedUpdateManyWithoutUserNestedInput
+  deadLetters?: Prisma.DeadLetterUncheckedUpdateManyWithoutUserNestedInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUncheckedUpdateManyWithoutUserNestedInput
+  simulations?: Prisma.TransactionSimulationUncheckedUpdateManyWithoutUserNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUncheckedUpdateManyWithoutUserNestedInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  grantedExperiences?: Prisma.MemberExperienceUncheckedUpdateManyWithoutGrantedByNestedInput
+  invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassApprovals?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutApproverNestedInput
+}
+
+export type UserUpsertWithoutBreakGlassApprovalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedUpdateWithoutBreakGlassApprovalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedCreateWithoutBreakGlassApprovalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBreakGlassApprovalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBreakGlassApprovalsInput, Prisma.UserUncheckedUpdateWithoutBreakGlassApprovalsInput>
+}
+
+export type UserUpdateWithoutBreakGlassApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  exportJobs?: Prisma.ExportJobUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+  notifyPrefs?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUpdateManyWithoutUserNestedInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUpdateManyWithoutUserNestedInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUpdateManyWithoutUserNestedInput
+  dexSwapWatches?: Prisma.DexSwapWatchUpdateManyWithoutUserNestedInput
+  alertRules?: Prisma.AlertRuleUpdateManyWithoutUserNestedInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUpdateManyWithoutUserNestedInput
+  deadLetters?: Prisma.DeadLetterUpdateManyWithoutUserNestedInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUpdateManyWithoutUserNestedInput
+  simulations?: Prisma.TransactionSimulationUpdateManyWithoutUserNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUpdateManyWithoutUserNestedInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  grantedExperiences?: Prisma.MemberExperienceUpdateManyWithoutGrantedByNestedInput
+  invitationsSent?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUpdateManyWithoutActorNestedInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUpdateManyWithoutRequesterNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBreakGlassApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultWorkspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  exportJobs?: Prisma.ExportJobUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  notifyPrefs?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  sorobanSubscriptions?: Prisma.SorobanContractSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  multisigSignerWatches?: Prisma.MultisigSignerWatcherUncheckedUpdateManyWithoutUserNestedInput
+  anchorWatches?: Prisma.AnchorTransactionWatchUncheckedUpdateManyWithoutUserNestedInput
+  dexSwapWatches?: Prisma.DexSwapWatchUncheckedUpdateManyWithoutUserNestedInput
+  alertRules?: Prisma.AlertRuleUncheckedUpdateManyWithoutUserNestedInput
+  deliveryAttempts?: Prisma.NotificationDeliveryAttemptUncheckedUpdateManyWithoutUserNestedInput
+  deadLetters?: Prisma.DeadLetterUncheckedUpdateManyWithoutUserNestedInput
+  webhookSandboxReplays?: Prisma.WebhookSandboxReplayUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  notificationDeliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  telegramSyncCodes?: Prisma.TelegramSyncCodeUncheckedUpdateManyWithoutUserNestedInput
+  simulations?: Prisma.TransactionSimulationUncheckedUpdateManyWithoutUserNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
+  webAuthnCredentials?: Prisma.WebAuthnCredentialUncheckedUpdateManyWithoutUserNestedInput
+  workspaceMemberships?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  grantedExperiences?: Prisma.MemberExperienceUncheckedUpdateManyWithoutGrantedByNestedInput
+  invitationsSent?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  workspaceAuditLogs?: Prisma.WorkspaceAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  platformAuditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  breakGlassRequests?: Prisma.BreakGlassGrantUncheckedUpdateManyWithoutRequesterNestedInput
 }
 
 
@@ -4714,6 +5278,8 @@ export type UserCountOutputType = {
   invitationsSent: number
   workspaceAuditLogs: number
   platformAuditLogs: number
+  breakGlassRequests: number
+  breakGlassApprovals: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4740,6 +5306,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   invitationsSent?: boolean | UserCountOutputTypeCountInvitationsSentArgs
   workspaceAuditLogs?: boolean | UserCountOutputTypeCountWorkspaceAuditLogsArgs
   platformAuditLogs?: boolean | UserCountOutputTypeCountPlatformAuditLogsArgs
+  breakGlassRequests?: boolean | UserCountOutputTypeCountBreakGlassRequestsArgs
+  breakGlassApprovals?: boolean | UserCountOutputTypeCountBreakGlassApprovalsArgs
 }
 
 /**
@@ -4913,6 +5481,20 @@ export type UserCountOutputTypeCountPlatformAuditLogsArgs<ExtArgs extends runtim
   where?: Prisma.PlatformAuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBreakGlassRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BreakGlassGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBreakGlassApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BreakGlassGrantWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4948,6 +5530,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   invitationsSent?: boolean | Prisma.User$invitationsSentArgs<ExtArgs>
   workspaceAuditLogs?: boolean | Prisma.User$workspaceAuditLogsArgs<ExtArgs>
   platformAuditLogs?: boolean | Prisma.User$platformAuditLogsArgs<ExtArgs>
+  breakGlassRequests?: boolean | Prisma.User$breakGlassRequestsArgs<ExtArgs>
+  breakGlassApprovals?: boolean | Prisma.User$breakGlassApprovalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -5013,6 +5597,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   invitationsSent?: boolean | Prisma.User$invitationsSentArgs<ExtArgs>
   workspaceAuditLogs?: boolean | Prisma.User$workspaceAuditLogsArgs<ExtArgs>
   platformAuditLogs?: boolean | Prisma.User$platformAuditLogsArgs<ExtArgs>
+  breakGlassRequests?: boolean | Prisma.User$breakGlassRequestsArgs<ExtArgs>
+  breakGlassApprovals?: boolean | Prisma.User$breakGlassApprovalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -5045,6 +5631,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     invitationsSent: Prisma.$WorkspaceInvitationPayload<ExtArgs>[]
     workspaceAuditLogs: Prisma.$WorkspaceAuditLogPayload<ExtArgs>[]
     platformAuditLogs: Prisma.$PlatformAuditLogPayload<ExtArgs>[]
+    breakGlassRequests: Prisma.$BreakGlassGrantPayload<ExtArgs>[]
+    breakGlassApprovals: Prisma.$BreakGlassGrantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5474,6 +6062,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   invitationsSent<T extends Prisma.User$invitationsSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invitationsSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkspaceInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workspaceAuditLogs<T extends Prisma.User$workspaceAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workspaceAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkspaceAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   platformAuditLogs<T extends Prisma.User$platformAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$platformAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  breakGlassRequests<T extends Prisma.User$breakGlassRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$breakGlassRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BreakGlassGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  breakGlassApprovals<T extends Prisma.User$breakGlassApprovalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$breakGlassApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BreakGlassGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6473,6 +7063,54 @@ export type User$platformAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PlatformAuditLogScalarFieldEnum | Prisma.PlatformAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.breakGlassRequests
+ */
+export type User$breakGlassRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BreakGlassGrant
+   */
+  select?: Prisma.BreakGlassGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BreakGlassGrant
+   */
+  omit?: Prisma.BreakGlassGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BreakGlassGrantInclude<ExtArgs> | null
+  where?: Prisma.BreakGlassGrantWhereInput
+  orderBy?: Prisma.BreakGlassGrantOrderByWithRelationInput | Prisma.BreakGlassGrantOrderByWithRelationInput[]
+  cursor?: Prisma.BreakGlassGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BreakGlassGrantScalarFieldEnum | Prisma.BreakGlassGrantScalarFieldEnum[]
+}
+
+/**
+ * User.breakGlassApprovals
+ */
+export type User$breakGlassApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BreakGlassGrant
+   */
+  select?: Prisma.BreakGlassGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BreakGlassGrant
+   */
+  omit?: Prisma.BreakGlassGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BreakGlassGrantInclude<ExtArgs> | null
+  where?: Prisma.BreakGlassGrantWhereInput
+  orderBy?: Prisma.BreakGlassGrantOrderByWithRelationInput | Prisma.BreakGlassGrantOrderByWithRelationInput[]
+  cursor?: Prisma.BreakGlassGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BreakGlassGrantScalarFieldEnum | Prisma.BreakGlassGrantScalarFieldEnum[]
 }
 
 /**

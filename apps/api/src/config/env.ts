@@ -22,6 +22,8 @@ export const SECRET_ENV_KEYS: readonly string[] = [
   "METRICS_AUTH_TOKEN",
   "ARCHIVE_SECRET_ACCESS_KEY",
   "ARCHIVE_ACCESS_KEY_ID",
+  "BREAK_GLASS_TOKEN_SECRET",
+  "THREAT_INTEL_FEEDS",
 ];
 
 const envSchema = z.object({
@@ -106,6 +108,13 @@ const envSchema = z.object({
     .string()
     .optional()
     .default("4096"),
+  // Footprint contention analyzer (#1164): polls Soroban RPC getTransactions,
+  // finds storage keys written by several transactions in one ledger and alerts
+  // subscribers of a contract when more than THRESHOLD of its invocations collide.
+  FOOTPRINT_CONTENTION_ENABLED: z.string().optional().default("true"),
+  FOOTPRINT_CONTENTION_INTERVAL_MS: z.string().optional().default("15000"),
+  FOOTPRINT_CONTENTION_THRESHOLD: z.string().optional().default("0.3"),
+  FOOTPRINT_CONTENTION_WINDOW_LEDGERS: z.string().optional().default("720"),
   // Impermanent loss watcher (#1007).
   IL_WATCHER_INTERVAL_MS: z.string().optional().default("60000"),
   IL_WATCHER_DEFAULT_THRESHOLD_PCT: z.string().optional().default("5"),
@@ -352,6 +361,50 @@ const envSchema = z.object({
     .min(0)
     .optional()
     .default(10),
+  // ── Break-glass forensic access (#1160) ─────────────────────────────────
+  // Dedicated HMAC key for break-glass approval signatures and read-only
+  // forensic tokens. Must differ from JWT_SECRET. Unset = break-glass routes
+  // fail closed with 503 BREAK_GLASS_NOT_CONFIGURED.
+  BREAK_GLASS_TOKEN_SECRET: z.string().min(32).optional(),
+  // How long a pending (or approved but not yet activated) grant stays usable.
+  BREAK_GLASS_REQUEST_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(24 * 60)
+    .optional()
+    .default(60),
+  // Default for the per-grant `notifyOwner` flag (email workspace Owners on activation).
+  BREAK_GLASS_NOTIFY_OWNER_DEFAULT: z.enum(["true", "false"]).optional().default("true"),
+  // ── Threat-intelligence feed ingestor (#1159) ───────────────────────────
+  // Spawn workers/threat-intel-sync.worker.ts under the supervisor.
+  THREAT_INTEL_WORKER_ENABLED: z.enum(["true", "false"]).optional().default("false"),
+  // JSON array of feed sources: [{"id","url","format":"json"|"stix",
+  // "headers"?, "defaultSeverity"?, "defaultConfidence"?, "defaultCategory"?}].
+  // Treated as a secret because headers may carry feed API keys.
+  THREAT_INTEL_FEEDS: z.string().optional().default(""),
+  // Repeat interval of the BullMQ sync job.
+  THREAT_INTEL_SYNC_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(60_000)
+    .optional()
+    .default(60 * 60 * 1000),
+  THREAT_INTEL_FETCH_TIMEOUT_MS: z.coerce.number().int().positive().optional().default(15_000),
+  // Feeds larger than this are rejected instead of parsed.
+  THREAT_INTEL_MAX_FEED_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .default(20 * 1024 * 1024),
+  // Look-back window of the retroactive exposure scan for new indicators.
+  THREAT_INTEL_RETRO_SCAN_DAYS: z.coerce.number().int().min(1).max(365).optional().default(30),
+  // New indicators at or above this severity trigger a retroactive scan.
+  THREAT_INTEL_RETRO_SCAN_MIN_SEVERITY: z
+    .enum(["low", "medium", "high", "critical"])
+    .optional()
+    .default("high"),
 });
 export type Env = z.infer<typeof envSchema>;
 

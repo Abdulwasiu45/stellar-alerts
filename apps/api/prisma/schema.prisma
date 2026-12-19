@@ -41,6 +41,8 @@ model User {
   invitationsSent        WorkspaceInvitation[]   @relation("InvitationSentBy")
   workspaceAuditLogs     WorkspaceAuditLog[]     @relation("WorkspaceAuditActor")
   platformAuditLogs      PlatformAuditLog[]      @relation("PlatformAuditActor")
+  breakGlassRequests     BreakGlassGrant[]       @relation("BreakGlassRequester")
+  breakGlassApprovals    BreakGlassGrant[]       @relation("BreakGlassApprover")
 }
 
 // ── WebAuthn / FIDO2 Hardware Security Keys (#993) ──────────────────────────
@@ -1156,6 +1158,7 @@ model Workspace {
   auditLogs   WorkspaceAuditLog[]
   wallets     Wallet[]
   apiKeys     ApiKey[]
+  breakGlassGrants BreakGlassGrant[]
 
   @@index([type])
   @@index([status])
@@ -1241,54 +1244,133 @@ model PlatformAuditLog {
 
 
 
-model WorkspaceOwnershipTransfer {
-  workspaceId String    @id
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  id          String    @unique @default(cuid())
-  initiatorId String
-  recipientId String
-  createdAt   DateTime  @default(now())
-  expiresAt   DateTime
+// ── Break-Glass Forensic Access (#1160) ─────────────────────────────────────
+//
+// Zero-standing-privilege access for platform staff troubleshooting a tenant
+// incident. A staff member (requester) files a grant naming a ticket, the
+// target workspace and a justification; a DIFFERENT platform-role peer
+// (approver, approverId != requesterId) signs it off. The requester then
+// activates the approval exactly once to receive a signed, read-only,
+// workspace-scoped token whose lifetime is the approved TTL (15-60 minutes,
+// hard-capped at 60). A token can never be renewed: more time means a new
+// grant and a new approval. Only the SHA-256 hash of the issued token is
+// stored. Every forensic query made with the token is written to
+// PlatformAuditLog (action 'break_glass.query').
+//
+// `status`: pending | approved | active | denied | expired | revoked.
+model BreakGlassGrant {
+  id                String    @id @default(cuid())
+  requesterId       String
+  requester         User      @relation("BreakGlassRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  approverId        String?
+  approver          User?     @relation("BreakGlassApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  workspaceId       String
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketReference   String
+  justification     String
+  ttlMinutes        Int
+  status            String    @default("pending")
+  // Whether the workspace Owner(s) are emailed when the grant is activated.
+  notifyOwner       Boolean   @default(true)
+  // HMAC-SHA256 over the approved grant fields, keyed by the break-glass
+  // secret: the approver's cryptographic sign-off, re-verified on every use.
+  approvalSignature String?
+  // jti and SHA-256 hash of the one token issued for this grant.
+  tokenId           String?   @unique
+  tokenHash         String?   @unique
+  // A pending or approved-but-unactivated grant lapses at this time.
+  requestExpiresAt  DateTime
+  approvedAt        DateTime?
+  activatedAt       DateTime?
+  // Hard expiry of the issued token (activatedAt + ttlMinutes).
+  expiresAt         DateTime?
+  deniedAt          DateTime?
+  denialReason      String?
+  revokedAt         DateTime?
+  revokedById       String?
+  revocationReason  String?
+  queryCount        Int       @default(0)
+  lastQueryAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([requesterId])
+  @@index([approverId])
+  @@index([workspaceId, createdAt])
 }
 
-model ExpectedSettlement {
-  id          String   @id @default(cuid())
-  walletId    String
-  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  kind        String
-  memo        String
-  asset       String
-  issuer      String   @default("")
-  amount      Decimal
-  received    Decimal  @default(0)
-  tolerance   Decimal  @default(0)
-  status      String   @default("pending")
-  createdAt   DateTime @default(now())
-  expiresAt   DateTime
-  discrepancies SettlementDiscrepancy[]
+// ── Cross-Tenant Threat Intelligence (#1159) ────────────────────────────────
+//
+// Indicators synchronized from pluggable threat-intel feeds (normalized JSON
+// or STIX 2.1 bundles): sanctioned/scam/exploiter Stellar accounts (G...),
+// malicious Soroban contracts (C...) and phishing home_domain hosts. One row
+// per (type, normalized value); each feed that reports the indicator gets a
+// ThreatIndicatorSource row so attribution, per-source confidence and
+// severity are kept. The aggregate severity/confidence is the maximum across
+// sources. Active indicators are mirrored into Redis sets for O(1) lookups
+// during payment ingestion (modules/secops/threat-intel.service.ts).
+//
+// `type`: stellar_account | soroban_contract | home_domain
+// `severity`: low | medium | high | critical
+model ThreatIndicator {
+  id          String                  @id @default(cuid())
+  type        String
+  value       String
+  severity    String                  @default("medium")
+  confidence  Int                     @default(50)
+  category    String                  @default("other")
+  label       String?
+  active      Boolean                 @default(true)
+  firstSeenAt DateTime                @default(now())
+  lastSeenAt  DateTime                @default(now())
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  sources     ThreatIndicatorSource[]
+  matches     ThreatIntelMatch[]
 
-  @@unique([walletId, kind, memo, asset, issuer])
-  @@index([workspaceId, kind, createdAt])
+  @@unique([type, value])
+  @@index([active, severity])
 }
 
-model SettlementDiscrepancy {
-  id           String   @id @default(cuid())
-  settlementId String
-  settlement   ExpectedSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
-  pagingToken    String
-  code         String
-  delta        Decimal
-  receivedAt   DateTime
+model ThreatIndicatorSource {
+  id          String          @id @default(cuid())
+  indicatorId String
+  indicator   ThreatIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  // Feed id from THREAT_INTEL_FEEDS (or a registered source plugin).
+  sourceId    String
+  // Upstream identifier, e.g. the STIX indicator id.
+  externalId  String?
+  severity    String
+  confidence  Int
+  category    String
+  label       String?
+  firstSeenAt DateTime        @default(now())
+  lastSeenAt  DateTime        @default(now())
 
-  @@unique([settlementId, pagingToken, code])
+  @@unique([indicatorId, sourceId])
+  @@index([sourceId, lastSeenAt])
 }
 
-model SettlementOperation {
-  walletId String
-  pagingToken String
-  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+// One row per (indicator, wallet, transaction) exposure, real-time or found
+// by the retroactive scan. The unique key makes alert emission idempotent.
+model ThreatIntelMatch {
+  id             String          @id @default(cuid())
+  indicatorId    String
+  indicator      ThreatIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  walletId       String
+  workspaceId    String?
+  paymentId      String?
+  txHash         String
+  matchedAddress String
+  // 'counterparty' (the other side of the payment) | 'wallet' (the watched wallet itself)
+  matchedRole    String
+  // 'realtime' | 'retroactive'
+  origin         String
+  severity       String
+  createdAt      DateTime        @default(now())
 
-  @@id([walletId, pagingToken])
+  @@unique([indicatorId, walletId, txHash])
+  @@index([walletId, createdAt])
+  @@index([workspaceId, createdAt])
 }

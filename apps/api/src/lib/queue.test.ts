@@ -147,7 +147,7 @@ vi.mock('resend', () => {
   };
 });
 
-import { alertQueue, dlqQueue, paymentAlertWorkerProcessor, failedJobHandler, createRedisConnectionConfig, purgeDlqJobs, retryDlqJobs } from './queue';
+import { alertQueue, alertJobId, dlqQueue, paymentAlertWorkerProcessor, failedJobHandler, createRedisConnectionConfig, purgeDlqJobs, retryDlqJobs } from './queue';
 import { prisma } from './prisma';
 import { dispatchWhatsAppAlert } from '../utils/whatsapp';
 import { dispatchDiscordAlert } from '../utils/discord';
@@ -759,5 +759,19 @@ describe('Email Dispatcher Worker via Resend (#535)', () => {
       }),
       expect.any(Object)
     );
+  });
+});
+
+describe('alertJobId (#1159)', () => {
+  it('keeps the historical payment-<txHash> id for ordinary payment alerts', () => {
+    expect(alertJobId({ txHash: 'abc', walletId: 'w1' })).toBe('payment-abc');
+  });
+
+  it('gives typed alerts their own id so BullMQ does not drop them as duplicates', () => {
+    const id = alertJobId({ txHash: 'abc', walletId: 'w1', alertType: 'THREAT_INTEL_MATCH' });
+    expect(id).toBe('threat_intel_match-w1-abc');
+    expect(id).not.toBe(alertJobId({ txHash: 'abc', walletId: 'w1' }));
+    expect(alertJobId({ txHash: 'abc', walletId: 'w2', alertType: 'THREAT_INTEL_MATCH' })).not.toBe(id);
+    expect(id).not.toContain(':');
   });
 });

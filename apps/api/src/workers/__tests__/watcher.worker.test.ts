@@ -88,6 +88,13 @@ vi.mock('../../services/checksumChain.service', () => ({
   appendPaymentChecksum: vi.fn().mockResolvedValue(undefined),
 }));
 
+const threatIntelMock = vi.hoisted(() => ({
+  checkPaymentExposure: vi.fn().mockResolvedValue([]),
+}));
+vi.mock('../../modules/secops/threat-intel.service', () => ({
+  threatIntelService: threatIntelMock,
+}));
+
 import { prisma } from '../../lib/prisma';
 import { stellar } from '../../lib/stellar';
 import { withWalletLock } from '../../lib/lock';
@@ -667,6 +674,34 @@ describe('processPaymentRecord — persisted AlertRule evaluator', () => {
     await processPaymentRecord(userWallet, paymentRecord('6003', 'hash-below-threshold'));
 
     expect(enqueuePaymentAlert).not.toHaveBeenCalled();
+  });
+
+  it('checks both counterparties of a new payment against threat-intel feeds (#1159)', async () => {
+    await processPaymentRecord(userWallet, {
+      ...paymentRecord('6010', 'hash-threat-intel'),
+      to: wallet.publicKey,
+    } as any);
+
+    expect(threatIntelMock.checkPaymentExposure).toHaveBeenCalledWith(
+      expect.objectContaining({
+        walletId: 'wallet-1',
+        walletPublicKey: wallet.publicKey,
+        paymentId: 'payment-1',
+        txHash: 'hash-threat-intel',
+        fromAddress: 'GDQP2KPQGKIHYJGXNUIYOMHARUARCA7DJT5FO2FFOOKY3B2WSFMG4BVI',
+        toAddress: wallet.publicKey,
+        asset: 'XLM',
+      }),
+    );
+  });
+
+  it('keeps ingesting when the threat-intel check throws (#1159)', async () => {
+    threatIntelMock.checkPaymentExposure.mockRejectedValueOnce(new Error('redis exploded'));
+
+    await expect(
+      processPaymentRecord(userWallet, paymentRecord('6011', 'hash-threat-intel-error')),
+    ).resolves.toBeUndefined();
+    expect(enqueuePaymentAlert).toHaveBeenCalledTimes(1);
   });
 
   it('never matches an inactive AlertRule', async () => {

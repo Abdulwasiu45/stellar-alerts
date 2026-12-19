@@ -302,3 +302,23 @@ export type WorkspaceAuditLog = Prisma.WorkspaceAuditLogModel
  * 
  */
 export type PlatformAuditLog = Prisma.PlatformAuditLogModel
+/**
+ * Model BreakGlassGrant
+ * 
+ */
+export type BreakGlassGrant = Prisma.BreakGlassGrantModel
+/**
+ * Model ThreatIndicator
+ * 
+ */
+export type ThreatIndicator = Prisma.ThreatIndicatorModel
+/**
+ * Model ThreatIndicatorSource
+ * 
+ */
+export type ThreatIndicatorSource = Prisma.ThreatIndicatorSourceModel
+/**
+ * Model ThreatIntelMatch
+ * 
+ */
+export type ThreatIntelMatch = Prisma.ThreatIntelMatchModel

@@ -28,6 +28,7 @@ import {
   type AddressPoisoningCheckResult,
 } from '../modules/security/address-poisoning.service';
 import { amlRiskScorer } from '../modules/security/aml-risk.service';
+import { threatIntelService } from '../modules/secops/threat-intel.service';
 import { WorkerLifecycleManager } from '../lib/worker-lifecycle';
 import { startTelemetry, shutdownTelemetry } from '../lib/telemetry';
 import { startWorkerMetricsServer, stopWorkerMetricsServer } from '../lib/worker-metrics-server';
@@ -48,6 +49,8 @@ import { contractGovernanceSentinel } from '../modules/soroban/governance-sentin
 import { mevArbitrageDetector, type LedgerSwap } from '../modules/soroban/mev-detector';
 import { feeBumpSentinel, type HorizonFeeBumpRecord } from '../modules/stellar/feebump-sentinel';
 import { resourceSaturationProfiler, type ProfileInput } from '../modules/soroban/resource-profiler';
+import { footprintContentionAnalyzer } from '../modules/soroban/footprint-contention.ingestion';
+import type { LedgerInput as FootprintLedgerInput } from '../modules/soroban/footprint-contention.service';
 import { classicAmmWatcher, type HorizonLiquidityPoolOperation } from '../modules/stellar/classic-amm.service';
 import { SignerWatcher, RedisSignerSnapshotStore } from '../modules/stellar/signer-watcher.service';
 import { MonitoredAddressRegistry } from '../lib/radix-index';
@@ -213,6 +216,8 @@ export async function processPaymentRecord(
       let asset: string = "XLM";
       let assetIssuer: string | null = null;
       let fromAddress: string = '';
+      // Receiving side of the operation; used by the threat-intel exposure check.
+      let toAddress: string = wallet.publicKey;
       let memo: string | null = null;
       const receivedAt: Date = new Date(record.created_at || Date.now());
 
@@ -222,12 +227,14 @@ export async function processPaymentRecord(
         asset = decodedAsset.assetCode;
         assetIssuer = decodedAsset.assetIssuer;
         fromAddress = record.from || '';
+        toAddress = record.to || wallet.publicKey;
         memo = record.memo || null;
       } else if (isHorizonCreateAccount(record)) {
         amount = record.starting_balance;
         asset = "XLM";
         assetIssuer = null;
         fromAddress = record.funder || "";
+        toAddress = record.account || wallet.publicKey;
       } else {
         const sacTransfer = parseSacTransferEvent(record);
         if (!sacTransfer) {
@@ -254,6 +261,7 @@ export async function processPaymentRecord(
         asset = symbol;
         assetIssuer = sacTransfer.assetIssuer;
         fromAddress = sacTransfer.from;
+        toAddress = sacTransfer.to || wallet.publicKey;
       }
 
       if (!amount || !txHash) {
@@ -676,6 +684,32 @@ export async function processPaymentRecord(
         }
 
         span.setAttribute('payment.enqueued', dispatched);
+
+        // Threat-intel feed exposure (#1159): O(1) Redis set lookups for both
+        // counterparties in one round trip; skipped when Redis is not
+        // connected. Best-effort: it must never block ingestion.
+        try {
+          const threatMatches = await threatIntelService.checkPaymentExposure({
+            walletId: wallet.id,
+            walletPublicKey: wallet.publicKey,
+            paymentId: payment.id,
+            txHash,
+            fromAddress,
+            toAddress,
+            amount,
+            asset,
+            assetIssuer,
+            receivedAt,
+          });
+          if (threatMatches.length > 0) {
+            span.setAttribute('security.threatIntelMatches', threatMatches.length);
+          }
+        } catch (threatErr: unknown) {
+          log.warn(
+            { err: threatErr instanceof Error ? threatErr.message : String(threatErr), txHash },
+            'Threat-intel exposure check skipped',
+          );
+        }
       }
 
       if (gap.hasGap) {
@@ -1731,6 +1765,20 @@ export async function inspectSorobanResourceUsage(input: ProfileInput) {
     return await resourceSaturationProfiler.profile(input);
   } catch (err) {
     log.warn({ txHash: input.txHash, err: err instanceof Error ? err.message : String(err) }, 'Resource profiling failed');
+    return null;
+  }
+}
+
+/**
+ * Soroban footprint contention analyzer: for one closed ledger, finds storage keys
+ * written by several transactions (which forces Soroban to serialize them) and alerts
+ * contract watchers when more than 30% of a contract's invocations collide on one key (#1164).
+ */
+export function inspectLedgerFootprintContention(ledger: FootprintLedgerInput) {
+  try {
+    return footprintContentionAnalyzer.analyzeLedger(ledger);
+  } catch (err) {
+    log.warn({ ledgerSeq: ledger.ledgerSeq, err: err instanceof Error ? err.message : String(err) }, 'Footprint contention analysis failed');
     return null;
   }
 }
