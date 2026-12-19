@@ -108,6 +108,13 @@ const envSchema = z.object({
     .string()
     .optional()
     .default("4096"),
+  // Footprint contention analyzer (#1164): polls Soroban RPC getTransactions,
+  // finds storage keys written by several transactions in one ledger and alerts
+  // subscribers of a contract when more than THRESHOLD of its invocations collide.
+  FOOTPRINT_CONTENTION_ENABLED: z.string().optional().default("true"),
+  FOOTPRINT_CONTENTION_INTERVAL_MS: z.string().optional().default("15000"),
+  FOOTPRINT_CONTENTION_THRESHOLD: z.string().optional().default("0.3"),
+  FOOTPRINT_CONTENTION_WINDOW_LEDGERS: z.string().optional().default("720"),
   // Impermanent loss watcher (#1007).
   IL_WATCHER_INTERVAL_MS: z.string().optional().default("60000"),
   IL_WATCHER_DEFAULT_THRESHOLD_PCT: z.string().optional().default("5"),

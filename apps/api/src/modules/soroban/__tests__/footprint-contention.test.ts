@@ -14,15 +14,18 @@ import {
   xdr,
 } from 'stellar-sdk';
 // Delivery goes through the shared alert pipeline; stub it so the suite opens no Redis/DB connections.
-const { deliverUserAlert, findMany } = vi.hoisted(() => ({
+const { deliverUserAlert, findMany, findSubscriptions } = vi.hoisted(() => ({
   deliverUserAlert: vi.fn().mockResolvedValue(undefined),
-  findMany: vi.fn(),
+  findMany: vi.fn().mockResolvedValue([]),
+  findSubscriptions: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../../stellar/alert-delivery', () => ({
   deliverUserAlert,
   escapeTelegramHtml: (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
 }));
-vi.mock('../../../lib/prisma', () => ({ prisma: { wallet: { findMany } } }));
+vi.mock('../../../lib/prisma', () => ({
+  prisma: { wallet: { findMany }, sorobanContractSubscription: { findMany: findSubscriptions } },
+}));
 
 import {
   FOOTPRINT_CONTENTION_EVENT,
@@ -39,8 +42,11 @@ import {
   FootprintRpcClient,
   RpcGetTransactionsRequest,
   RpcTransactionInfo,
+  SnapshotStore,
   deliverFootprintContentionAlert,
   fetchLedgerRange,
+  publishHotspotSnapshots,
+  readHotspotSnapshot,
 } from '../footprint-contention.ingestion';
 import { footprintContentionRoutes } from '../footprint-contention.routes';
 
@@ -369,14 +375,16 @@ describe('alert payloads', () => {
 });
 
 describe('deliverFootprintContentionAlert', () => {
-  it('sends the alert once to each user watching the contract', async () => {
+  it('sends the alert once to each contract subscriber or watcher', async () => {
+    findSubscriptions.mockResolvedValueOnce([{ userId: 'u1' }, { userId: 'u3' }]);
     findMany.mockResolvedValueOnce([{ userId: 'u1' }, { userId: 'u2' }, { userId: 'u1' }]);
     const { instance: a, alerts } = analyzer();
     a.analyzeLedger(dexLedger(3, 2, 2));
     await deliverFootprintContentionAlert(alerts[0]);
 
+    expect(findSubscriptions).toHaveBeenCalledWith({ where: { contractId: DEX, isActive: true }, select: { userId: true } });
     expect(findMany).toHaveBeenCalledWith({ where: { publicKey: DEX, deletedAt: null }, select: { userId: true } });
-    expect(deliverUserAlert).toHaveBeenCalledTimes(2);
+    expect(deliverUserAlert.mock.calls.map((c) => c[0])).toEqual(['u1', 'u3', 'u2']);
     expect(deliverUserAlert.mock.calls[0][1]).toMatchObject({ event: FOOTPRINT_CONTENTION_EVENT, contractId: DEX });
     expect(deliverUserAlert.mock.calls[0][2]).toContain('Soroban storage contention');
   });
@@ -457,16 +465,43 @@ describe('fetchLedgerRange', () => {
   });
 });
 
+function memoryStore(): SnapshotStore & { data: Map<string, { value: string; ttl: number }> } {
+  const data = new Map<string, { value: string; ttl: number }>();
+  return {
+    data,
+    async get(key) {
+      return data.get(key)?.value ?? null;
+    },
+    async setex(key, ttl, value) {
+      data.set(key, { value, ttl });
+      return 'OK';
+    },
+  };
+}
+
+describe('hotspot snapshots', () => {
+  it('publishes each tracked contract ranking with a TTL and reads it back', async () => {
+    const { instance: a } = analyzer();
+    a.analyzeLedger(dexLedger(5, 4, 3));
+    const store = memoryStore();
+    expect(await publishHotspotSnapshots(a, store)).toBe(1);
+    const entry = store.data.get(`soroban:footprint-contention:${DEX}`);
+    expect(entry?.ttl).toBeGreaterThan(0);
+    expect(await readHotspotSnapshot(store, DEX)).toMatchObject({ contractId: DEX, totalInvocations: 4, hotspots: [{ score: 0.75 }] });
+    expect(await readHotspotSnapshot(store, OTHER)).toBeNull();
+  });
+});
+
 // ── Routes ──────────────────────────────────────────────────────────────────
 
 describe('footprint contention routes', () => {
-  async function buildApp(a: FootprintContentionAnalyzer, client?: FootprintRpcClient) {
+  async function buildApp(a: FootprintContentionAnalyzer, client?: FootprintRpcClient, store: SnapshotStore | null = null) {
     const app = Fastify();
     const ingestor = new FootprintContentionIngestor(a, async () => {
       if (!client) throw new Error('rpc down');
       return client;
     });
-    await app.register(footprintContentionRoutes, { analyzer: a, ingestor, skipAuth: true });
+    await app.register(footprintContentionRoutes, { analyzer: a, ingestor, skipAuth: true, snapshotStore: async () => store });
     await app.ready();
     return app;
   }
@@ -480,6 +515,20 @@ describe('footprint contention routes', () => {
     expect(res.json()).toMatchObject({ contractId: DEX, threshold: 0.3, totalInvocations: 4, hotspots: [{ score: 0.75 }] });
 
     expect((await app.inject({ method: 'GET', url: '/soroban/contracts/nope/footprint-contention' })).statusCode).toBe(400);
+    await app.close();
+  });
+
+  it('GET /soroban/contracts/:contractId/footprint-contention falls back to the worker snapshot', async () => {
+    const worker = analyzer().instance;
+    worker.analyzeLedger(dexLedger(1, 4, 3));
+    const store = memoryStore();
+    await publishHotspotSnapshots(worker, store);
+
+    const app = await buildApp(analyzer().instance, undefined, store);
+    const res = await app.inject({ method: 'GET', url: `/soroban/contracts/${DEX}/footprint-contention` });
+    expect(res.json()).toMatchObject({ source: 'worker', totalInvocations: 4, hotspots: [{ score: 0.75 }] });
+    const ranged = await app.inject({ method: 'GET', url: `/soroban/contracts/${DEX}/footprint-contention?fromLedger=1` });
+    expect(ranged.json()).toMatchObject({ source: 'local', ledgersObserved: 0 });
     await app.close();
   });
 

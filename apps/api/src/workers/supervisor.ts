@@ -154,6 +154,10 @@ export function startSupervisor(): WorkerSupervisor {
     supervisor.spawn('soroban-sac', 'soroban-sac.worker');
   }
 
+  if (env.FOOTPRINT_CONTENTION_ENABLED === 'true') {
+    supervisor.spawn('footprint-contention', 'footprint-contention.worker');
+  }
+
   if ((env as any).SOROBAN_RESTORATION_WORKER_ENABLED === 'true') {
     supervisor.spawn('soroban-restoration', 'soroban-restoration.worker');
   }

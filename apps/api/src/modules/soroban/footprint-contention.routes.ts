@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { isValidContractId } from '@stellar-alerts/shared';
 import { authenticateHook } from '../../middleware/auth.middleware';
 import { FootprintContentionAnalyzer, LedgerContentionReport } from './footprint-contention.service';
-import { FootprintContentionIngestor, footprintContentionAnalyzer, footprintContentionIngestor } from './footprint-contention.ingestion';
+import {
+  FootprintContentionIngestor,
+  SnapshotStore,
+  footprintContentionAnalyzer,
+  footprintContentionIngestor,
+  readHotspotSnapshot,
+} from './footprint-contention.ingestion';
 
 /** Widest ledger range one request may scan through Soroban RPC (~8 minutes of ledgers). */
 export const MAX_LEDGER_RANGE = 100;
@@ -54,6 +60,8 @@ const analyzeBodySchema = z.object({
 export interface FootprintContentionRoutesOptions {
   analyzer?: FootprintContentionAnalyzer;
   ingestor?: FootprintContentionIngestor;
+  /** Where the worker publishes rankings (default: the shared Redis client). */
+  snapshotStore?: () => Promise<SnapshotStore | null>;
   /** Skip the bearer-token hook (tests register their own user). */
   skipAuth?: boolean;
 }
@@ -68,9 +76,29 @@ function filterByContract(report: LedgerContentionReport, contractId?: string): 
   };
 }
 
+async function defaultSnapshotStore(): Promise<SnapshotStore | null> {
+  const { getRedisClient } = await import('../../lib/redis');
+  return getRedisClient() ?? null;
+}
+
+async function loadSnapshot(
+  store: () => Promise<SnapshotStore | null>,
+  contractId: string,
+  log: { warn: (obj: object, msg: string) => void },
+) {
+  try {
+    const client = await store();
+    return client ? await readHotspotSnapshot(client, contractId) : null;
+  } catch (err) {
+    log.warn({ err: err instanceof Error ? err.message : String(err) }, 'Footprint contention snapshot lookup failed');
+    return null;
+  }
+}
+
 export async function footprintContentionRoutes(app: FastifyInstance, options: FootprintContentionRoutesOptions = {}) {
   const analyzer = options.analyzer ?? footprintContentionAnalyzer;
   const ingestor = options.ingestor ?? footprintContentionIngestor;
+  const snapshotStore = options.snapshotStore ?? defaultSnapshotStore;
   if (!options.skipAuth) app.addHook('preHandler', authenticateHook);
 
   /** GET /soroban/contracts/:contractId/footprint-contention — ranked hot keys over the live window. */
@@ -80,9 +108,21 @@ export async function footprintContentionRoutes(app: FastifyInstance, options: F
     const query = hotspotsQuerySchema.safeParse(request.query);
     if (!query.success) return reply.status(400).send({ error: 'Invalid query', details: query.error.format() });
 
-    const ranking = analyzer.getHotspots(params.data.contractId, query.data);
+    let ranking = analyzer.getHotspots(params.data.contractId, query.data);
+    let source: 'local' | 'worker' = 'local';
+    const wholeWindow = query.data.fromLedger === undefined && query.data.toLedger === undefined;
+    if (ranking.ledgersObserved === 0 && wholeWindow) {
+      // The polling worker runs in its own process; serve its latest published
+      // whole-window ranking (ledger-range filters need the in-process window).
+      const snapshot = await loadSnapshot(snapshotStore, params.data.contractId, request.log);
+      if (snapshot) {
+        ranking = { ...snapshot, hotspots: snapshot.hotspots.slice(0, query.data.limit) };
+        source = 'worker';
+      }
+    }
     return reply.send({
       ...ranking,
+      source,
       threshold: analyzer.settings.threshold,
       windowLedgers: analyzer.settings.windowLedgers,
     });

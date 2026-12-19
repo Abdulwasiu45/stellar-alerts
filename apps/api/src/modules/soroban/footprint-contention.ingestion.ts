@@ -4,6 +4,7 @@ import { createLogger } from '../../lib/logger';
 import { deliverUserAlert, escapeTelegramHtml } from '../stellar/alert-delivery';
 import {
   ContentionAlertHandler,
+  ContractHotspotRanking,
   FootprintContentionAnalyzer,
   LedgerContentionReport,
   LedgerInput,
@@ -155,16 +156,25 @@ export class FootprintContentionIngestor {
   }
 }
 
-/** Notifies users who watch the contract ID (registered as a monitored identifier). */
+/**
+ * Notifies the contract's operators: users with an active Soroban contract
+ * subscription and users watching the contract ID as a monitored identifier.
+ */
 export const deliverFootprintContentionAlert: ContentionAlertHandler = async (alert) => {
   try {
-    const wallets = await prisma.wallet.findMany({
-      where: { publicKey: alert.contractId, deletedAt: null },
-      select: { userId: true },
-    });
+    const [subscriptions, wallets] = await Promise.all([
+      prisma.sorobanContractSubscription.findMany({
+        where: { contractId: alert.contractId, isActive: true },
+        select: { userId: true },
+      }),
+      prisma.wallet.findMany({
+        where: { publicKey: alert.contractId, deletedAt: null },
+        select: { userId: true },
+      }),
+    ]);
     const payload = buildFootprintContentionWebhookPayload(alert);
     const text = buildFootprintContentionTelegramMessage(alert, escapeTelegramHtml);
-    for (const userId of new Set(wallets.map((w) => w.userId))) {
+    for (const userId of new Set([...subscriptions, ...wallets].map((row) => row.userId))) {
       await deliverUserAlert(userId, payload, text);
     }
   } catch (err) {
@@ -174,6 +184,46 @@ export const deliverFootprintContentionAlert: ContentionAlertHandler = async (al
     );
   }
 };
+
+// ── Cross-process hotspot snapshots ─────────────────────────────────────────
+//
+// The analyzer's rolling window lives in the worker process. After each poll
+// the worker publishes every tracked contract's ranking to Redis so the API's
+// GET /soroban/contracts/:id/footprint-contention can serve it.
+
+export const HOTSPOT_SNAPSHOT_PREFIX = 'soroban:footprint-contention:';
+export const HOTSPOT_SNAPSHOT_TTL_SECONDS = 2 * 60 * 60;
+
+export interface SnapshotStore {
+  get(key: string): Promise<string | null>;
+  setex(key: string, seconds: number, value: string): Promise<unknown>;
+}
+
+export async function publishHotspotSnapshots(
+  analyzer: FootprintContentionAnalyzer,
+  store: SnapshotStore,
+  contractIds: readonly string[] = analyzer.trackedContracts(),
+): Promise<number> {
+  let published = 0;
+  for (const contractId of contractIds) {
+    const ranking = analyzer.getHotspots(contractId, { limit: 100 });
+    if (ranking.ledgersObserved === 0) continue;
+    const snapshot = { ...ranking, updatedAt: new Date().toISOString() };
+    await store.setex(`${HOTSPOT_SNAPSHOT_PREFIX}${contractId}`, HOTSPOT_SNAPSHOT_TTL_SECONDS, JSON.stringify(snapshot));
+    published += 1;
+  }
+  return published;
+}
+
+export async function readHotspotSnapshot(store: SnapshotStore, contractId: string): Promise<ContractHotspotRanking | null> {
+  const raw = await store.get(`${HOTSPOT_SNAPSHOT_PREFIX}${contractId}`);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as ContractHotspotRanking;
+  } catch {
+    return null;
+  }
+}
 
 export const footprintContentionAnalyzer = new FootprintContentionAnalyzer({
   handlers: [deliverFootprintContentionAlert],
