@@ -30,7 +30,7 @@ export function normalizeTags(tags?: string[]): string[] {
 }
 
 export class WalletsService {
-  async addWallet(userId: string, publicKey: string, label?: string, tags?: string[], zkProof?: any, publicSignals?: string[]) {
+  async addWallet(userId: string, publicKey: string, label?: string, tags?: string[], zkProof?: any, publicSignals?: string[], workspaceId?: string) {
     console.log(`[WalletsService] Adding wallet ${publicKey} for user ${userId}`);
 
     let targetUserId = userId;
@@ -63,6 +63,7 @@ export class WalletsService {
         data: {
           userId: targetUserId,
           publicKey,
+          ...(workspaceId ? { workspaceId } : {}),
           label,
           tags: normalizedTags,
         },
@@ -72,11 +73,13 @@ export class WalletsService {
       if (error.code === 'P2002') {
         if (typeof prisma.wallet.findUnique === 'function') {
           const existing = await prisma.wallet.findUnique({ where: { publicKey } });
-          if (existing && existing.userId === targetUserId && existing.deletedAt) {
+          if (existing && existing.userId === targetUserId && existing.deletedAt &&
+              (!workspaceId || !existing.workspaceId || existing.workspaceId === workspaceId)) {
             return prisma.wallet.update({
               where: { id: existing.id },
               data: {
                 deletedAt: null,
+                ...(workspaceId ? { workspaceId } : {}),
                 label,
                 tags: normalizedTags,
               },

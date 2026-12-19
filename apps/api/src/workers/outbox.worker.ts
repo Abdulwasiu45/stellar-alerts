@@ -55,6 +55,23 @@ async function relayEvent(event: { id: string; eventType: string; payload: unkno
 
   if (event.eventType === 'payment.alert') {
     await enqueuePaymentAlertStrict(payload);
+  } else if (event.eventType === 'settlement.realtime') {
+    const alert = event.payload as OutboxPayload;
+    const settlement = alert.settlement;
+    if (!settlement) throw new Error('Settlement event is missing settlement details');
+    await enqueuePaymentAlertStrict({ ...alert, settlementEventId: event.id });
+    const members = await prisma.workspaceMember.findMany({
+      where: {
+        workspaceId: settlement.workspaceId, status: 'active', workspace: { status: 'active' },
+        experiences: { some: { experience: settlement.type === 'invoice.paid' ? 'freelancer' : 'merchant' } },
+      },
+      select: { userId: true },
+    });
+    await Promise.all(members.map(({ userId }) => redis.publish(PAYMENT_CHANNEL, JSON.stringify({
+      userId, type: 'payment',
+      payload: { ...alert, ...settlement, eventId: event.id },
+      timestamp: new Date().toISOString(),
+    }))));
   } else if (event.eventType === 'payment.realtime') {
     await redis.publish(PAYMENT_CHANNEL, JSON.stringify({
       type: 'payment',

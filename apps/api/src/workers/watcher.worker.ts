@@ -1,3 +1,4 @@
+import { reconcileSettlement } from '../modules/merchant/checkout-correlation.service';
 import { isValidEd25519PublicKey } from '@stellar-alerts/shared';
 import { env } from '../config/env';
 import { prisma, connectWithRetry } from '../lib/prisma';
@@ -183,7 +184,7 @@ function registerSupervisorHeartbeat() {
 }
 
 export async function processPaymentRecord(
-  wallet: { id: string; publicKey: string; userId?: string },
+  wallet: { id: string; publicKey: string; userId?: string; workspaceId?: string | null },
   record: HorizonOperationRecord,
   options: { skipGapCheck?: boolean } = {}
 ) {
@@ -194,12 +195,12 @@ export async function processPaymentRecord(
       const operationIndex = recordId ? parseInt(String(recordId).split('-')[1] || '0', 10) : 0;
 
       // Check deduplication before any processing to avoid duplicate alerts across replicas
-      const deduplicationResult = await deduplicationPipeline.checkAndMarkDuplicate(
+      const deduplicationResult = wallet.workspaceId ? null : await deduplicationPipeline.checkAndMarkDuplicate(
         txHash,
         operationIndex,
       );
 
-      if (deduplicationResult.isDuplicate) {
+      if (deduplicationResult?.isDuplicate) {
         log.debug(
           { txHash, operationIndex, bloomHit: deduplicationResult.bloomFilterHit },
           '🔄 Skipping duplicate transaction (already processing by another replica)',
@@ -320,9 +321,18 @@ export async function processPaymentRecord(
         }
       }
 
-      // SEP-0029: flag incoming payments lacking a memo on accounts that require one.
-      // Checked outside the DB transaction below since it may hit Horizon/Redis.
-      const memoCheck = await checkIncomingPaymentMemo(wallet.publicKey, memo);
+      let settlementMemo = null;
+      if (pagingToken && wallet.workspaceId && isHorizonPayment(record) && record.to === wallet.publicKey) {
+        const intent = await prisma.expectedSettlement.findFirst({
+          where: { walletId: wallet.id, workspaceId: wallet.workspaceId, asset, issuer: assetIssuer ?? '' },
+          select: { id: true },
+        });
+        if (intent) {
+          settlementMemo = record.memo_type
+            ? { memo: record.memo, type: record.memo_type }
+            : await stellar.getTransactionMemo(txHash);
+        }
+      }
 
       const transactionResult = await withWalletLock(
         wallet.id,
@@ -346,27 +356,36 @@ export async function processPaymentRecord(
             throw new Error(`Payment ${txHash} was not available after its transactional insert`);
           }
 
+          const settlement = pagingToken && settlementMemo?.memo
+            ? await reconcileSettlement(tx, {
+              pagingToken, walletId: wallet.id, asset, assetIssuer,
+              amount, receivedAt, memo: settlementMemo.memo, memoType: settlementMemo.type ?? 'none',
+            })
+            : null;
+          const eventPayload = {
+            paymentId: persistedPayment.id,
+            txHash,
+            walletId: wallet.id,
+            amount,
+            asset,
+            assetIssuer,
+            fromAddress,
+            receivedAt: receivedAt.toISOString(),
+          };
           if (inserted.count > 0) {
-            const eventPayload = {
-              paymentId: persistedPayment.id,
-              txHash,
-              walletId: wallet.id,
-              amount,
-              asset,
-              assetIssuer,
-              fromAddress,
-              receivedAt: receivedAt.toISOString(),
-              // CAP-0027 / SEP-0023: preserve the muxed virtual sub-account id (if any) so
-              // merchant/anchor attribution isn't lost when a payment targets an `M...` address.
-              ...(isHorizonPayment(record) ? muxedPayloadFieldsForPayment(record) : { muxedAccount: null, muxedId: null }),
-              ...(memoCheck.violatesMemoRequired ? { tag: memoCheck.tag } : {}),
-            };
             await outboxService.record(tx, [
               ...(shouldSendAlert
                 ? [{ eventType: 'payment.alert' as const, aggregateId: persistedPayment.id, payload: eventPayload }]
                 : []),
               { eventType: 'payment.realtime' as const, aggregateId: persistedPayment.id, payload: eventPayload },
             ]);
+          }
+          if (settlement) {
+            await outboxService.record(tx, [{
+              eventType: 'settlement.realtime',
+              aggregateId: `${wallet.id}-${pagingToken}`,
+              payload: { ...eventPayload, settlement, severity: 'priority' in settlement ? 'high' : 'medium' },
+            }]);
           }
 
           let cursorGap = { hasGap: false, ledgerDelta: 0 };
@@ -745,7 +764,7 @@ export async function saveCursor(
  * gap_detected status. Already-recorded payments within that window are
  * skipped via the same duplicate-protected insert path as normal ingestion.
  */
-async function recoverFromLedgerGap(wallet: { id: string; publicKey: string; userId?: string }) {
+async function recoverFromLedgerGap(wallet: { id: string; publicKey: string; userId?: string; workspaceId?: string | null }) {
   log.warn(
     { walletId: wallet.id, publicKey: wallet.publicKey.substring(0, 8), limit: BOUNDED_BACKFILL_LIMIT },
     '🩹 Running bounded backfill to recover from detected ledger gap',
@@ -796,7 +815,7 @@ export async function ensureCursor(wallet: {
   return cursor.pagingToken;
 }
 
-export async function processWalletPayments(wallet: { id: string; publicKey: string; userId?: string }) {
+export async function processWalletPayments(wallet: { id: string; publicKey: string; userId?: string; workspaceId?: string | null }) {
   return tracer.startActiveSpan('watcher.processWalletPayments', async (span) => {
     try {
       if (!wallet.publicKey || !isValidEd25519PublicKey(wallet.publicKey)) {
@@ -902,7 +921,7 @@ export const streamMetrics = {
 };
 
 export async function startHorizonSSEStream(
-  wallet: { id: string; publicKey: string; userId?: string },
+  wallet: { id: string; publicKey: string; userId?: string; workspaceId?: string | null },
   options: StartHorizonSSEStreamOptions = {}
 ): Promise<() => void> {
   return tracer.startActiveSpan('watcher.startHorizonSSEStream', async (span) => {
@@ -1128,7 +1147,7 @@ export function startMemoryMonitor(): MemoryMonitor {
  * Concurrently processes wallets using a bounded worker pool to prevent starvation (#309).
  */
 export async function processWalletsConcurrently(
-  wallets: Array<{ id: string; publicKey: string; userId?: string }>,
+  wallets: Array<{ id: string; publicKey: string; userId?: string; workspaceId?: string | null }>,
   concurrency = env.WATCHER_WALLET_CONCURRENCY,
 ): Promise<void> {
   const queue = [...wallets];

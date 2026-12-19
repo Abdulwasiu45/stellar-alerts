@@ -116,6 +116,8 @@ model Wallet {
   createdAt   DateTime         @default(now())
   payments    Payment[]
   cursor      IngestionCursor?
+  expectedSettlements ExpectedSettlement[]
+  settlementOperations SettlementOperation[]
   alertRules  AlertRule[]
 
   @@index([userId, createdAt])
@@ -1149,6 +1151,8 @@ model Workspace {
   updatedAt   DateTime              @updatedAt
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
+  ownershipTransfer WorkspaceOwnershipTransfer?
+  expectedSettlements ExpectedSettlement[]
   auditLogs   WorkspaceAuditLog[]
   wallets     Wallet[]
   apiKeys     ApiKey[]
@@ -1236,3 +1240,55 @@ model PlatformAuditLog {
 }
 
 
+
+model WorkspaceOwnershipTransfer {
+  workspaceId String    @id
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id          String    @unique @default(cuid())
+  initiatorId String
+  recipientId String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+}
+
+model ExpectedSettlement {
+  id          String   @id @default(cuid())
+  walletId    String
+  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  kind        String
+  memo        String
+  asset       String
+  issuer      String   @default("")
+  amount      Decimal
+  received    Decimal  @default(0)
+  tolerance   Decimal  @default(0)
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  discrepancies SettlementDiscrepancy[]
+
+  @@unique([walletId, kind, memo, asset, issuer])
+  @@index([workspaceId, kind, createdAt])
+}
+
+model SettlementDiscrepancy {
+  id           String   @id @default(cuid())
+  settlementId String
+  settlement   ExpectedSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  pagingToken    String
+  code         String
+  delta        Decimal
+  receivedAt   DateTime
+
+  @@unique([settlementId, pagingToken, code])
+}
+
+model SettlementOperation {
+  walletId String
+  pagingToken String
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@id([walletId, pagingToken])
+}

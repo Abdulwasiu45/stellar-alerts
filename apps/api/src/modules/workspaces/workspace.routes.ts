@@ -6,7 +6,8 @@ import {
   requireWorkspacePermission,
   resolveWorkspaceContext,
 } from '../../middleware/workspace-auth.middleware';
-import { syncMemberExperiences } from './experience-grants.service';
+import { AuthorizationError, zodValidationError } from '../../lib/errors';
+import { offerOwnership, resolveOwnershipOffer } from './ownership-transfer.service';
 import { workspaceService } from './workspace.service';
 
 const createWorkspaceSchema = z.object({
@@ -31,6 +32,66 @@ const grantExperienceSchema = z.object({
 
 export async function workspaceRoutes(app: FastifyInstance) {
   app.addHook('preHandler', authenticateHook);
+
+  const transferPath = '/workspaces/:workspaceId/ownership-transfer';
+  const transferGuard = {
+    config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+    preHandler: async (request: import('fastify').FastifyRequest) => {
+      if (request.authMethod !== 'jwt') throw new AuthorizationError('A user session is required.');
+      await resolveWorkspaceContext(request);
+      const { workspaceId } = request.params as { workspaceId: string };
+      if (request.workspaceContext?.workspaceId !== workspaceId) throw new AuthorizationError();
+    },
+  };
+
+  app.post<{ Params: { workspaceId: string } }>(transferPath, transferGuard, async (request, reply) => {
+    const parsed = z.object({
+      memberId: z.string().min(1),
+      code: z.string().regex(/^\d{6}$/).optional(),
+    }).safeParse(request.body);
+    if (!parsed.success) throw zodValidationError(parsed);
+    const transfer = await offerOwnership(request.params.workspaceId, request.user!.id, parsed.data.memberId, parsed.data.code);
+    return reply.code(201).send({ transfer });
+  });
+
+  app.get<{ Params: { workspaceId: string } }>(transferPath, transferGuard, async (request) => {
+    const transfer = await prisma.workspaceOwnershipTransfer.findFirst({
+      where: {
+        workspaceId: request.params.workspaceId,
+        expiresAt: { gt: new Date() },
+        OR: [{ initiatorId: request.user!.id }, { recipientId: request.user!.id }],
+      },
+    });
+    const canOffer = request.workspaceContext?.membershipRole === 'owner';
+    const members = canOffer ? await prisma.workspaceMember.findMany({
+      where: {
+        workspaceId: request.params.workspaceId,
+        status: 'active',
+        membershipRole: { not: 'owner' },
+      },
+      select: { id: true, user: { select: { displayName: true, email: true } } },
+      orderBy: { createdAt: 'asc' },
+    }) : [];
+    const user = canOffer ? await prisma.user.findUnique({
+      where: { id: request.user!.id }, select: { mfaEnabled: true },
+    }) : null;
+    return {
+      transfer,
+      action: transfer ? (transfer.initiatorId === request.user!.id ? 'cancel' : 'accept') : null,
+      canOffer,
+      requiresTotp: user?.mfaEnabled ?? false,
+      members: members.map(({ id, user }) => ({ id, label: user.displayName ?? user.email })),
+    };
+  });
+
+  app.post<{ Params: { workspaceId: string; id: string } }>(
+    transferPath + '/:id', transferGuard, async (request, reply) => {
+      const parsed = z.object({ action: z.enum(['accept', 'cancel']) }).safeParse(request.body);
+      if (!parsed.success) throw zodValidationError(parsed);
+      await resolveOwnershipOffer(request.params.workspaceId, request.params.id, request.user!.id, parsed.data.action);
+      return reply.code(204).send();
+    },
+  );
 
   // List active workspaces & granted experiences for the authenticated user
   app.get('/workspaces', async (request, reply) => {

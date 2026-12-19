@@ -43,6 +43,7 @@ import responseTimePlugin from "./plugins/response-time";
 import { AppError } from "./lib/errors";
 import { abiRegistryRoutes } from "./modules/soroban/abi-registry.routes";
 import { workspaceRoutes } from "./modules/workspaces/workspace.routes";
+import { settlementRoutes } from "./modules/merchant/settlement.routes";
 import { AdaptiveLoadShedder, loadShedderMiddleware } from "./middleware/load-shedder.middleware";
 
 export { openApiComponentSchemas, openApiOptions } from "./openapi.config";
@@ -241,6 +242,7 @@ export const buildApp = async () => {
 
   app.register(authRoutes);
   app.register(workspaceRoutes);
+  app.register(settlementRoutes);
   app.register(walletsRoutes);
   app.register(paymentsRoutes);
   app.register(analyticsRoutes);

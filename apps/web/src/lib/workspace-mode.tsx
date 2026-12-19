@@ -207,7 +207,18 @@ export function getNavItemsForExperience(
     });
   }
 
+  if (experience === 'freelancer') {
+    items.push({
+      id: 'invoices', href: '/invoices', label: 'Invoices', match: '/invoices',
+      requiredExperience: 'freelancer', requiredPermission: 'payments:read',
+    });
+  }
+
   if (experience === 'merchant') {
+    items.push({
+      id: 'checkouts', href: '/merchant/checkouts', label: 'Checkouts', match: '/merchant/checkouts',
+      requiredExperience: 'merchant', requiredPermission: 'payments:read',
+    });
     items.push({
       id: 'analytics',
       href: '/dashboard/analytics',
