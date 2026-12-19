@@ -163,6 +163,44 @@ export async function workspaceRoutes(app: FastifyInstance) {
     },
   );
 
+  app.get<{ Params: { workspaceId: string } }>(
+    '/workspaces/:workspaceId/experience-grants',
+    { preHandler: [resolveWorkspaceContext] },
+    async (request, reply) => {
+      const { workspaceId } = request.params;
+      const members = await prisma.workspaceMember.findMany({
+        where: {
+          workspaceId,
+          status: 'active',
+          ...(request.workspaceContext!.permissions.includes('experiences:grant') ? {} : { userId: request.user!.id }),
+        },
+        select: {
+          id: true,
+          membershipRole: true,
+          user: { select: { displayName: true, email: true } },
+          experiences: { select: { experience: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      return reply.send({ members });
+    },
+  );
+
+  app.put<{ Params: { workspaceId: string; memberId: string } }>(
+    '/workspaces/:workspaceId/members/:memberId/experiences',
+    { preHandler: [resolveWorkspaceContext, requireWorkspacePermission('experiences:grant')] },
+    async (request, reply) => {
+      const parsed = z.object({ experiences: z.array(grantExperienceSchema.shape.experience).max(4) })
+        .safeParse(request.body);
+      if (!parsed.success) {
+        return reply.status(400).send({ success: false, error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
+      }
+      const { workspaceId, memberId } = request.params;
+      const grants = await syncMemberExperiences(workspaceId, memberId, request.user!.id, parsed.data.experiences);
+      return reply.send({ success: true, ...grants });
+    },
+  );
+
   // Update authenticated user's profile & onboarding completion state
   app.patch('/users/me/profile', async (request, reply) => {
     const parsed = updateProfileSchema.safeParse(request.body);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { EmailTemplatePreview } from '@/components/dashboard';
 import { MfaModal } from '@/components/dashboard/MfaModal';
@@ -82,6 +83,7 @@ export default function SettingsPage() {
     <div className="space-y-8 max-w-5xl">
       <div>
         <h1 className="text-3xl font-extrabold text-white tracking-tight">Receipts &amp; Settings</h1>
+        <Link href="/settings/experiences" className="text-cyan-300 underline">Experience grants</Link>
         <p className="text-gray-400 text-sm mt-1">
           Manage your profile, Telegram &amp; email alerts, receipt templates, and account security.
         </p>

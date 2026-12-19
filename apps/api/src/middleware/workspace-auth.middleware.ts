@@ -30,14 +30,14 @@ function parseCsvSet(raw: string | undefined): Set<string> {
 
 function extractRequestedWorkspaceId(request: FastifyRequest): string | undefined {
   const header = request.headers['x-workspace-id'];
-  if (typeof header === 'string' && header.trim().length > 0) {
-    return header.trim();
-  }
   const params = (request.params ?? {}) as Record<string, unknown>;
   if (typeof params.workspaceId === 'string' && params.workspaceId.trim().length > 0) {
+    if (header !== undefined && header !== params.workspaceId) {
+      throw new AuthorizationError('Workspace header must match the route workspace.', 'WORKSPACE_MISMATCH');
+    }
     return params.workspaceId.trim();
   }
-  return undefined;
+  return typeof header === 'string' && header.trim() ? header.trim() : undefined;
 }
 
 /**

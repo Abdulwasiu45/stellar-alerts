@@ -7,6 +7,7 @@ import {
   CURSOR_ORDER_BY,
   CursorError,
 } from '../../utils/pagination';
+import { isMemoRequired } from '../stellar/sep29-memo-guard.service';
 
 /**
  * Normalize tags for storage: trim whitespace, drop empty values, and
@@ -212,6 +213,8 @@ export class WalletsService {
       lastSyncedAt: cursor?.lastSyncedAt ?? null,
       gapDetectedAt: cursor?.gapDetectedAt ?? null,
       lastGapLedgerDelta: cursor?.lastGapLedgerDelta ?? null,
+      // SEP-0029: whether this account currently requires a memo on incoming payments.
+      memoRequired: await isMemoRequired(wallet.publicKey),
     };
   }
 

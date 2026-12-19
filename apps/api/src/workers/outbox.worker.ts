@@ -15,28 +15,39 @@ function nextAttempt(attempts: number): Date {
   return new Date(Date.now() + Math.min(60_000, 1000 * 2 ** Math.min(attempts, 6)));
 }
 
-async function claimBatch() {
+type ClaimedOutboxRow = {
+    id: string;
+    eventType: string;
+    payload: unknown;
+    attempts: number;
+};
+
+/**
+ * Claim due rows in one statement. `FOR UPDATE SKIP LOCKED` lets several relay
+ * replicas run at once: a row another replica has locked is skipped, so no
+ * row is claimed twice, and no replica blocks waiting for another.
+ */
+async function claimBatch(): Promise<ClaimedOutboxRow[]> {
   const staleBefore = new Date(Date.now() - LOCK_TIMEOUT_MS);
   await prisma.outboxEvent.updateMany({
     where: { status: 'processing', lockedAt: { lt: staleBefore } },
     data: { status: 'pending', lockedAt: null },
   });
 
-  const candidates = await prisma.outboxEvent.findMany({
-    where: { status: 'pending', availableAt: { lte: new Date() } },
-    orderBy: { createdAt: 'asc' },
-    take: BATCH_SIZE,
-  });
-
-  const claimed = [];
-  for (const candidate of candidates) {
-    const result = await prisma.outboxEvent.updateMany({
-      where: { id: candidate.id, status: 'pending' },
-      data: { status: 'processing', lockedAt: new Date(), attempts: { increment: 1 } },
-    });
-    if (result.count === 1) claimed.push(candidate);
-  }
-  return claimed;
+  return prisma.$queryRaw<ClaimedOutboxRow[]>`
+    UPDATE "OutboxEvent"
+       SET status = 'processing',
+           "lockedAt" = now(),
+           attempts = attempts + 1,
+           "updatedAt" = now()
+     WHERE id IN (
+       SELECT id FROM "OutboxEvent"
+        WHERE status = 'pending' AND "availableAt" <= now()
+        ORDER BY "createdAt" ASC
+        LIMIT ${BATCH_SIZE}
+        FOR UPDATE SKIP LOCKED
+     )
+    RETURNING id, "eventType", payload, attempts`;
 }
 
 async function relayEvent(event: { id: string; eventType: string; payload: unknown }) {

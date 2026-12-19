@@ -85,6 +85,8 @@ import { asEnrichedSorobanEvents, type EnrichedSorobanEvent } from '../types/sor
 import { isPingMessage } from '../types/ipc';
 import { extractFilterRules } from '../types/notification-preference';
 import type { AmlRiskAssessment, AmlTransactionEdge } from '@stellar-alerts/shared';
+import { muxedPayloadFieldsForPayment } from './muxed-normalizer';
+import { checkIncomingPaymentMemo } from '../modules/stellar/sep29-memo-guard.service';
 
 const tracer = trace.getTracer('watcher-worker');
 
