@@ -118,6 +118,8 @@ model Wallet {
   createdAt   DateTime         @default(now())
   payments    Payment[]
   cursor      IngestionCursor?
+  expectedSettlements ExpectedSettlement[]
+  settlementOperations SettlementOperation[]
   alertRules  AlertRule[]
 
   @@index([userId, createdAt])
@@ -1151,6 +1153,8 @@ model Workspace {
   updatedAt   DateTime              @updatedAt
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
+  ownershipTransfer WorkspaceOwnershipTransfer?
+  expectedSettlements ExpectedSettlement[]
   auditLogs   WorkspaceAuditLog[]
   wallets     Wallet[]
   apiKeys     ApiKey[]

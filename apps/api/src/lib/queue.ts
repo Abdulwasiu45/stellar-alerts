@@ -1010,11 +1010,25 @@ export async function processAlertDispatch(data: AlertJobData) {
       }
     }
 
+    if (data.settlement && wallet?.workspaceId !== data.settlement.workspaceId) return;
+    if (data.settlement && wallet) {
+      const member = await prisma.workspaceMember.findFirst({
+        where: {
+          userId: wallet.userId, workspaceId: data.settlement.workspaceId, status: 'active',
+          workspace: { status: 'active' },
+          experiences: { some: { experience: data.settlement.type === 'invoice.paid' ? 'freelancer' : 'merchant' } },
+        },
+        select: { id: true },
+      });
+      if (!member) return;
+    }
+
     // Prepare webhook payload
     const webhookPayload = {
       event: data.alertType === "THREAT_INTEL_MATCH" ? "security.threat_intel_match" : "payment.received",
       timestamp: new Date().toISOString(),
       data: {
+        ...(data.settlement ?? {}),
         paymentId: data.paymentId,
         txHash: data.txHash,
         amount: data.amount,
@@ -1077,6 +1091,8 @@ export async function processAlertDispatch(data: AlertJobData) {
         ),
       );
     }
+
+    if (data.settlement) return;
 
     // Dispatch a Telegram alert if the user linked and enabled a chat.
     if (wallet?.user?.notifyPrefs?.telegramEnabled && wallet.user.notifyPrefs.telegramChatId) {

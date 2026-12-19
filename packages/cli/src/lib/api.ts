@@ -5,10 +5,12 @@ import { StreamHttpError } from './resilient-stream.js';
 export class ApiClient {
   private baseUrl: string;
   private apiKey?: string;
+  private workspaceId?: string;
 
-  constructor(baseUrl?: string, apiKey?: string) {
+  constructor(baseUrl?: string, apiKey?: string, workspaceId?: string) {
     this.baseUrl = baseUrl || getCliConfig().STELLAR_ALERTS_API_URL;
     this.apiKey = apiKey || getCliConfig().STELLAR_ALERTS_API_KEY;
+    this.workspaceId = workspaceId;
   }
 
   /**
@@ -17,14 +19,23 @@ export class ApiClient {
    * the token via the auth precedence chain.
    */
   withToken(token: string | undefined): ApiClient {
-    return new ApiClient(this.baseUrl, token);
+    return new ApiClient(this.baseUrl, token, this.workspaceId);
   }
 
   /**
    * Returns a new ApiClient instance with the given base URL.
    */
   withBaseUrl(url: string): ApiClient {
-    return new ApiClient(url, this.apiKey);
+    return new ApiClient(url, this.apiKey, this.workspaceId);
+  }
+
+  /**
+   * Returns a new ApiClient instance with the given workspace ID injected.
+   * All subsequent requests will include `X-Workspace-Id: <id>`.
+   * Passing `undefined` clears the previously set workspace ID.
+   */
+  withWorkspaceId(workspaceId: string | undefined): ApiClient {
+    return new ApiClient(this.baseUrl, this.apiKey, workspaceId);
   }
 
   private getHeaders(): Record<string, string> {
@@ -34,7 +45,25 @@ export class ApiClient {
     if (this.apiKey) {
       headers['Authorization'] = `Bearer ${this.apiKey}`;
     }
+    if (this.workspaceId) {
+      headers['X-Workspace-Id'] = this.workspaceId;
+    }
     return headers;
+  }
+
+  /**
+   * Lists the workspaces accessible to the authenticated user.
+   * Returns the raw API response payload (workspace summaries).
+   */
+  async listWorkspaces(): Promise<{ id: string; name: string; type: string; membershipRole: string; grantedExperiences: string[] }[]> {
+    const response = await fetch(`${this.baseUrl}/workspaces`, {
+      headers: this.getHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch workspaces: ${response.statusText}`);
+    }
+    const body = await response.json() as { success: boolean; workspaces: { id: string; name: string; type: string; membershipRole: string; grantedExperiences: string[] }[] };
+    return body.workspaces ?? [];
   }
 
   async getWallets(): Promise<WalletDTO[]> {

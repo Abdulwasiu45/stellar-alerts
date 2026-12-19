@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { EmailTemplatePreview } from '@/components/dashboard';
 import { MfaModal } from '@/components/dashboard/MfaModal';
+import { TransferOwnershipModal } from '@/components/settings/TransferOwnershipModal';
 import { TelegramConnectCard } from '@/components/settings/TelegramConnectCard';
 import { useEmailTemplatePreference } from '@/hooks/useEmailTemplatePreference';
 import { useWorkspaceMode } from '@/lib/workspace-mode';
@@ -276,6 +277,7 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {activeTab === 'security' && <TransferOwnershipModal key={activeWorkspace.id} />}
       <MfaModal isOpen={isMfaOpen} onClose={() => setIsMfaOpen(false)} />
     </div>
   );

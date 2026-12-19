@@ -1,6 +1,6 @@
 import type { Prisma } from '../../../generated/prisma/client';
 
-export type OutboxEventType = 'payment.alert' | 'payment.realtime';
+export type OutboxEventType = 'payment.alert' | 'payment.realtime' | 'settlement.realtime';
 
 export interface OutboxEventInput {
   eventType: OutboxEventType;

@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { WalletsService } from '../wallets.service';
 import { prisma } from '../../../lib/prisma';
 
+vi.mock('../../stellar/sep29-memo-guard.service', () => ({
+  isMemoRequired: vi.fn().mockResolvedValue(false),
+}));
+
 vi.mock('../../../lib/prisma', () => ({
   prisma: {
     wallet: {
@@ -91,6 +95,7 @@ describe('WalletsService', () => {
         lastSyncedAt: new Date('2026-09-23T00:00:00.000Z'),
         gapDetectedAt: new Date('2026-09-23T00:00:00.000Z'),
         lastGapLedgerDelta: 42,
+        memoRequired: false,
       });
     });
 
