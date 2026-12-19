@@ -1,4 +1,5 @@
 import { createReadStream } from 'fs';
+import { env } from '../../config/env';
 import { prisma } from '../../lib/prisma';
 import { formatAccountingCsv } from './accounting-formats.service';
 import { FastifyRequest, FastifyReply } from 'fastify';
@@ -22,6 +23,7 @@ export class ExportsController {
   /**
    * Exports only payments belonging to the caller's resolved workspace.
    * Workspace membership and exports:read are enforced by the route guard.
+   * The extra row detects oversized exports rather than silently truncating them.
    */
   async payments(request: FastifyRequest, reply: FastifyReply) {
     const parsed = accountingExportQuerySchema.safeParse(request.query);
@@ -37,6 +39,7 @@ export class ExportsController {
     const payments = await prisma.payment.findMany({
       where: { wallet: { workspaceId } },
       orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }],
+      take: env.EXPORT_MAX_ROWS + 1,
       select: {
         receivedAt: true,
         amount: true,
@@ -46,6 +49,13 @@ export class ExportsController {
         txHash: true,
       },
     });
+
+    if (payments.length > env.EXPORT_MAX_ROWS) {
+      return reply.status(413).send({
+        error: 'EXPORT_ROW_LIMIT_EXCEEDED',
+        message: `This export exceeds the ${env.EXPORT_MAX_ROWS} row limit. Narrow the export before trying again.`,
+      });
+    }
 
     const csv = formatAccountingCsv(
       payments.map((payment) => ({
