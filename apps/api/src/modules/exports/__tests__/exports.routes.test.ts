@@ -165,7 +165,7 @@ describe('exports routes (#321)', () => {
 
       expect(res.statusCode).toBe(200);
       expect(res.headers['content-type']).toContain('text/csv');
-      expect(res.body.split('\\r\\n')[0]).toBe('*Date,*Amount,Payee,Description,Reference');
+      expect(res.body.split('\r\n')[0]).toBe('*Date,*Amount,Payee,Description,Reference');
       expect(res.body).toContain("'=1+1");
       expect(mocks.requiredPermissions).toContainEqual(['exports:read']);
       expect(mocks.paymentFindMany).toHaveBeenCalledWith(expect.objectContaining({
