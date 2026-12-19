@@ -46,7 +46,7 @@ describe('accounting CSV formatters', () => {
   });
 
   it('returns headers and a CRLF terminator for an empty export', () => {
-    expect(formatAccountingCsv([], 'xero')).toBe('*Date,*Amount,Payee,Description,Reference\\r\\n');
+    expect(formatAccountingCsv([], 'xero')).toBe('*Date,*Amount,Payee,Description,Reference\r\n');
   });
 
   it('does not alter safe values and handles null memos', () => {
